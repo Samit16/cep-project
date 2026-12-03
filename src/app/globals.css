@@ -4,60 +4,63 @@
 
 :root,
 [data-theme="light"] {
-  /* --- Colors --- */
-  --color-primary: #9B1E1E; /* More vibrant Heritage Red */
+  /* --- Brand Accent (Heritage Crimson) --- */
+  --color-primary: #9B1E1E;
   --color-primary-dark: #7A1717;
-  --color-primary-light: #D35F5F;
-  --color-primary-lightest: rgba(155, 30, 30, 0.06);
-  --color-accent-gold: #DAA57A;
-  --color-accent-gold-light: #EFBFA0;
+  --color-primary-light: #C94A4A;
+  --color-primary-lightest: rgba(155, 30, 30, 0.07);
+  --color-accent-gold: #B68356;
+  --color-accent-gold-light: #DFB58E;
   
-  /* Focus Rings */
-  --color-focus-ring: rgba(155, 30, 30, 0.35);
+  /* --- Focus Colors --- */
+  --color-focus-outline: #9B1E1E;
+  --color-focus-ring: rgba(155, 30, 30, 0.28);
 
-  /* Backgrounds */
-  --color-bg-page: #FAFAF8; /* Softer, highly neutral warm grey */
-  --color-bg-warm: #FDFBF8; /* Off-white for section blocks */
+  /* --- Graphite Light Neutral Ramp --- */
+  --color-bg-page: #FAFAFA;
+  --color-bg-warm: #F4F4F5;
   --color-bg-card: #FFFFFF;
-  --color-bg-section-alt: #F3F1EC;
+  --color-bg-section-alt: #F4F4F5;
   --color-bg-sidebar: #FFFFFF;
   --color-bg-sidebar-active: #9B1E1E;
   --color-bg-input: #FFFFFF;
   --color-bg-cta: #9B1E1E;
-  --color-navbar-bg: rgba(253, 251, 248, 0.85); /* Glassmorphism light */
+  --color-navbar-bg: rgba(250, 250, 250, 0.94);
 
-  /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.65);
-  --glass-bg-hover: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.4);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+  /* Quiet raised surface (replacing blue glassmorphism) */
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-bg-hover: #FFFFFF;
+  --glass-border: rgba(23, 23, 23, 0.08);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
-  /* Text - Moving away from absolute blacks to deep slate/charcoal */
-  --color-text-primary: #1E293B; /* Slate 800 */
-  --color-text-secondary: #475569; /* Slate 600 */
-  --color-text-muted: #94A3B8; /* Slate 400 */
+  /* Three Text Roles — Graphite */
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
   --color-text-on-primary: #FFFFFF;
   --color-text-on-cta: #FFFFFF;
 
-  /* Borders */
-  --color-border: #E2E8F0; /* Slate 200 */
-  --color-border-light: #F1F5F9; /* Slate 100 */
-  --color-border-input: #CBD5E1; /* Slate 300 */
+  /* Hairline Borders — Graphite */
+  --color-border: rgba(23, 23, 23, 0.12);
+  --color-border-light: rgba(23, 23, 23, 0.07);
+  --color-border-input: #D4D4D8;
 
-  /* Status */
-  --color-status-verified: #059669; /* Emerald 600 */
-  --color-status-verified-bg: rgba(5, 150, 105, 0.08);
-  --color-status-pending: #EA580C;
-  --color-status-pending-bg: rgba(234, 88, 12, 0.08);
-  --color-status-inactive: #64748B;
+  /* Semantic Status */
+  --color-status-verified: #16A34A;
+  --color-status-verified-bg: rgba(22, 163, 74, 0.08);
+  --color-status-pending: #D97706;
+  --color-status-pending-bg: rgba(217, 119, 6, 0.08);
+  --color-status-danger: #DC2626;
+  --color-status-danger-bg: rgba(220, 38, 38, 0.08);
+  --color-status-inactive: #737373;
 
   /* Links */
   --color-link: #8B1A1A;
-  --color-link-hover: #B44A4A;
+  --color-link-hover: #7A1717;
 
   /* Tags */
-  --color-tag-bg: #F8FAFC;
-  --color-tag-border: #E2E8F0;
+  --color-tag-bg: #F4F4F5;
+  --color-tag-border: rgba(23, 23, 23, 0.10);
 
   /* Overlays & Misc */
   --color-overlay: rgba(0, 0, 0, 0.45);
@@ -67,52 +70,52 @@
   --color-white-alpha-15: rgba(255, 255, 255, 0.15);
   --color-white-alpha-85: rgba(255, 255, 255, 0.85);
 
-  /* Footer specific (dark footer in light theme) */
-  --color-footer-bg: #1E293B;
-  --color-footer-text: #CBD5E1;
-  --color-footer-muted: #94A3B8;
-  --color-footer-heading: #F1F5F9;
-  --color-footer-disabled: #64748B;
-  --color-footer-border: rgba(255, 255, 255, 0.08);
-  --color-footer-icon-bg: rgba(255, 255, 255, 0.06);
-  --color-footer-copyright: #64748B;
+  /* Footer (Graphite dark surface) */
+  --color-footer-bg: #141415;
+  --color-footer-text: #A1A1A6;
+  --color-footer-muted: #85858B;
+  --color-footer-heading: #EDEDED;
+  --color-footer-disabled: #52525B;
+  --color-footer-border: rgba(237, 237, 237, 0.08);
+  --color-footer-icon-bg: rgba(237, 237, 237, 0.06);
+  --color-footer-copyright: #737373;
 
   /* Dropdown */
   --color-dropdown-bg: #FFFFFF;
-  --color-dropdown-shadow: rgba(0, 0, 0, 0.12);
+  --color-dropdown-shadow: rgba(0, 0, 0, 0.08);
 
   /* --- Typography --- */
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --text-xs: clamp(0.6875rem, 0.7vw + 0.5rem, 0.75rem);    /* 11px to 12px */
-  --text-sm: clamp(0.75rem, 0.8vw + 0.5rem, 0.875rem);     /* 12px to 14px */
-  --text-base: clamp(0.875rem, 1vw + 0.6rem, 1rem);        /* 14px to 16px */
-  --text-md: clamp(1rem, 1.2vw + 0.7rem, 1.125rem);        /* 16px to 18px */
-  --text-lg: clamp(1.125rem, 1.5vw + 0.75rem, 1.25rem);    /* 18px to 20px */
-  --text-xl: clamp(1.25rem, 2vw + 0.8rem, 1.5rem);         /* 20px to 24px */
-  --text-2xl: clamp(1.5rem, 2.5vw + 0.8rem, 2rem);         /* 24px to 32px */
-  --text-3xl: clamp(1.75rem, 3vw + 1rem, 2.5rem);          /* 28px to 40px */
-  --text-4xl: clamp(2rem, 4vw + 1rem, 3.5rem);             /* 32px to 56px */
-  --text-5xl: clamp(2.5rem, 5vw + 1.25rem, 4.5rem);        /* 40px to 72px */
-  --text-6xl: clamp(3rem, 6vw + 1.5rem, 5.5rem);           /* 48px to 88px */
+  --text-xs: clamp(0.75rem, 0.2vw + 0.7rem, 0.75rem);      /* 12px */
+  --text-sm: clamp(0.8125rem, 0.2vw + 0.76rem, 0.875rem);  /* 13px to 14px */
+  --text-base: clamp(0.875rem, 0.4vw + 0.8rem, 1rem);      /* 14px to 16px */
+  --text-md: clamp(1rem, 0.5vw + 0.85rem, 1.125rem);       /* 16px to 18px */
+  --text-lg: clamp(1.125rem, 0.6vw + 0.9rem, 1.25rem);     /* 18px to 20px */
+  --text-xl: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);         /* 20px to 24px */
+  --text-2xl: clamp(1.5rem, 1.2vw + 1rem, 2rem);           /* 24px to 32px */
+  --text-3xl: clamp(1.75rem, 1.5vw + 1.2rem, 2.25rem);     /* 28px to 36px */
+  --text-4xl: clamp(2rem, 2.2vw + 1.25rem, 3rem);          /* 32px to 48px */
+  --text-5xl: clamp(2.25rem, 3vw + 1.25rem, 3.75rem);      /* 36px to 60px */
+  --text-6xl: clamp(2.75rem, 4vw + 1.25rem, 4.5rem);       /* 44px to 72px */
 
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-bold: 700;
+  --weight-bold: 600;
 
-  --leading-tight: 1.2;
-  --leading-snug: 1.35;
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
   --leading-normal: 1.5;
   --leading-relaxed: 1.6;
 
-  --tracking-tight: -0.01em;
+  --tracking-tight: -0.02em;
   --tracking-normal: 0;
-  --tracking-wide: 0.05em;
-  --tracking-wider: 0.1em;
+  --tracking-wide: 0.01em;
+  --tracking-wider: 0.02em;
 
-  /* --- Spacing --- */
+  /* --- Spacing (4px / 8px grid) --- */
   --space-1: 0.25rem;   /* 4px */
   --space-2: 0.5rem;    /* 8px */
   --space-3: 0.75rem;   /* 12px */
@@ -131,123 +134,125 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --radius-2xl: 24px;
+  --radius-2xl: 20px;
   --radius-full: 9999px;
 
-  /* --- Shadows --- */
+  /* --- Shadows (Neutral & Quiet) --- */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.08);
 
   /* --- Transitions --- */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-medium: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 350ms ease;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-medium: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* --- Layout --- */
   --sidebar-width: 240px;
   --sidebar-collapsed-width: 64px;
-  --navbar-height: clamp(3.5rem, 5vw + 2rem, 4.5rem); /* 56px to 72px */
-  --content-max-width: 1200px;
-  --page-padding: clamp(1rem, 5vw, 4rem); /* Responsive page padding */
+  --navbar-height: 64px;
+  --content-max-width: 1280px;
+  --page-padding: clamp(1rem, 4vw, 2rem);
 
   /* Theme transition */
-  --theme-transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ============================================
-   DARK THEME — Heritage-Complementary Palette
-   Preserves community heritage feel, uses warm
-   dark tones instead of generic black/gray.
+   DARK THEME — Graphite Neutral Ramp
    ============================================ */
 
 [data-theme="dark"] {
-  /* --- Colors --- */
-  --color-primary: #E85D52;      /* Warmer, brighter heritage red for contrast */
-  --color-primary-dark: #C64B41;
-  --color-primary-light: #FF8F87;
-  --color-primary-lightest: rgba(232, 93, 82, 0.1);
-  --color-accent-gold: #E5B382;
-  --color-accent-gold-light: #F8D8B6;
+  /* --- Brand Accent --- */
+  --color-primary: #E05248;
+  --color-primary-dark: #C64137;
+  --color-primary-light: #F07B72;
+  --color-primary-lightest: rgba(224, 82, 72, 0.12);
+  --color-accent-gold: #D6A578;
+  --color-accent-gold-light: #EAC4A0;
 
-  /* Focus Rings */
-  --color-focus-ring: rgba(232, 93, 82, 0.4);
+  /* --- Focus Colors --- */
+  --color-focus-outline: #E05248;
+  --color-focus-ring: rgba(224, 82, 72, 0.36);
 
-  /* Backgrounds — deeper darks for OLED feel with slight warmth */
-  --color-bg-page: #0D0B12;          
-  --color-bg-warm: #121018;          
-  --color-bg-card: #16131E;          
-  --color-bg-section-alt: #1C1826;   
-  --color-bg-sidebar: #121018;
-  --color-bg-sidebar-active: #E85D52;
-  --color-bg-input: #16131E;
-  --color-bg-cta: #E85D52;
-  --color-navbar-bg: rgba(13, 11, 18, 0.85); /* Glassmorphism dark */
+  /* --- Graphite Dark Neutral Ramp --- */
+  --color-bg-page: #141415;
+  --color-bg-warm: #19191B;
+  --color-bg-card: #19191B;
+  --color-bg-section-alt: #232325;
+  --color-bg-sidebar: #0F0F10;
+  --color-bg-sidebar-active: #E05248;
+  --color-bg-input: #1E1E20;
+  --color-bg-cta: #E05248;
+  --color-navbar-bg: rgba(20, 20, 21, 0.94);
 
-  /* Glassmorphism */
-  --glass-bg: rgba(28, 24, 38, 0.55);
-  --glass-bg-hover: rgba(28, 24, 38, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  /* Raised surface in dark mode */
+  --glass-bg: rgba(25, 25, 27, 0.94);
+  --glass-bg-hover: #232325;
+  --glass-border: rgba(237, 237, 237, 0.08);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
-  /* Text */
-  --color-text-primary: #EDE8F0;     /* Warm off-white */
-  --color-text-secondary: #A09AAE;   /* Muted lavender */
-  --color-text-muted: #6B6578;       /* Soft muted */
+  /* Three Text Roles — Graphite */
+  --color-text-primary: #EDEDED;
+  --color-text-secondary: #A1A1A6;
+  --color-text-muted: #85858B;
   --color-text-on-primary: #FFFFFF;
   --color-text-on-cta: #FFFFFF;
 
-  /* Borders */
-  --color-border: #2E2A38;           /* Subtle warm border */
-  --color-border-light: #252130;     /* Lighter variant */
-  --color-border-input: #3A3548;     /* Input borders */
+  /* Hairline Borders — Graphite */
+  --color-border: rgba(237, 237, 237, 0.10);
+  --color-border-light: rgba(237, 237, 237, 0.06);
+  --color-border-input: rgba(237, 237, 237, 0.16);
 
-  /* Status */
-  --color-status-verified: #34D399;
-  --color-status-verified-bg: rgba(52, 211, 153, 0.1);
-  --color-status-pending: #FB923C;
-  --color-status-pending-bg: rgba(251, 146, 60, 0.1);
-  --color-status-inactive: #6B7280;
+  /* Semantic Status */
+  --color-status-verified: #4CC38A;
+  --color-status-verified-bg: rgba(76, 195, 138, 0.12);
+  --color-status-pending: #F59E0B;
+  --color-status-pending-bg: rgba(245, 158, 11, 0.12);
+  --color-status-danger: #E5484D;
+  --color-status-danger-bg: rgba(229, 72, 77, 0.12);
+  --color-status-inactive: #85858B;
 
   /* Links */
-  --color-link: #E87A73;
-  --color-link-hover: #D4534A;
+  --color-link: #F07B72;
+  --color-link-hover: #E05248;
 
   /* Tags */
-  --color-tag-bg: #221E2C;
-  --color-tag-border: #2E2A38;
+  --color-tag-bg: #232325;
+  --color-tag-border: rgba(237, 237, 237, 0.10);
 
   /* Overlays & Misc */
   --color-overlay: rgba(0, 0, 0, 0.65);
-  --color-backdrop: rgba(255, 255, 255, 0.03);
+  --color-backdrop: rgba(255, 255, 255, 0.04);
   --color-white-alpha-06: rgba(255, 255, 255, 0.04);
   --color-white-alpha-08: rgba(255, 255, 255, 0.06);
-  --color-white-alpha-15: rgba(255, 255, 255, 0.1);
-  --color-white-alpha-85: rgba(255, 255, 255, 0.8);
+  --color-white-alpha-15: rgba(255, 255, 255, 0.10);
+  --color-white-alpha-85: rgba(255, 255, 255, 0.85);
 
-  /* Footer (integrates with dark bg — slightly deeper) */
-  --color-footer-bg: #0D0B12;
-  --color-footer-text: #A09AAE;
-  --color-footer-muted: #6B6578;
-  --color-footer-heading: #EDE8F0;
-  --color-footer-disabled: #4A4558;
-  --color-footer-border: rgba(255, 255, 255, 0.05);
-  --color-footer-icon-bg: rgba(255, 255, 255, 0.04);
-  --color-footer-copyright: #4A4558;
+  /* Footer */
+  --color-footer-bg: #0F0F10;
+  --color-footer-text: #A1A1A6;
+  --color-footer-muted: #85858B;
+  --color-footer-heading: #EDEDED;
+  --color-footer-disabled: #52525B;
+  --color-footer-border: rgba(237, 237, 237, 0.08);
+  --color-footer-icon-bg: rgba(237, 237, 237, 0.06);
+  --color-footer-copyright: #737378;
 
   /* Dropdown */
-  --color-dropdown-bg: #1C1826;
-  --color-dropdown-shadow: rgba(0, 0, 0, 0.4);
+  --color-dropdown-bg: #1E1E20;
+  --color-dropdown-shadow: rgba(0, 0, 0, 0.45);
 
-  /* Shadows — darker, more diffused */
+  /* Shadows — surface steps + hairlines carry depth */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.5);
 
   color-scheme: dark;
 }
@@ -329,34 +334,38 @@ button {
   cursor: pointer;
   border: none;
   background: none;
-  transition: transform var(--transition-fast), background-color var(--transition-base), box-shadow var(--transition-base);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 button:active {
-  transform: scale(0.97); /* The squeeze effect */
+  transform: scale(0.98);
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--color-focus-outline);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-focus-ring);
 }
 
 input, select, textarea {
   font-family: inherit;
   font-size: inherit;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
-input:focus, select:focus, textarea:focus {
+input:focus, select:focus, textarea:focus,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(139, 26, 26, 0.12);
-}
-
-[data-theme="dark"] input:focus,
-[data-theme="dark"] select:focus,
-[data-theme="dark"] textarea:focus {
-  box-shadow: 0 0 0 2px rgba(212, 83, 74, 0.2);
+  border-color: var(--color-focus-outline);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   color: var(--color-text-primary);
 }
@@ -381,10 +390,13 @@ ul, ol {
 .section-label {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
   color: var(--color-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .page-container {

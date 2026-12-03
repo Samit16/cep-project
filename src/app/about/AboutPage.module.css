@@ -11,24 +11,12 @@
 
 /* --- Hero --- */
 .hero {
-  padding: var(--space-24) var(--space-10) var(--space-20);
+  padding: var(--space-20) var(--space-10) var(--space-16);
   text-align: center;
-  background: radial-gradient(ellipse at top, var(--color-bg-card) 0%, var(--color-bg-page) 70%);
+  background-color: var(--color-bg-warm);
+  border-bottom: 1px solid var(--color-border-light);
   position: relative;
   overflow: hidden;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  top: -120px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(139, 26, 26, 0.04) 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .heroContent {
@@ -40,29 +28,30 @@
 
 .heroBadge {
   display: inline-block;
-  font-family: var(--font-serif);
-  font-size: var(--text-sm);
-  font-style: italic;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   color: var(--color-primary);
-  border: 1px solid var(--color-primary-light);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-card);
   padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-full);
   margin-bottom: var(--space-6);
-  letter-spacing: 0.05em;
 }
 
 .title {
   font-family: var(--font-serif);
-  font-size: 4rem;
+  font-size: 3.5rem;
+  font-weight: var(--weight-semibold);
   margin-bottom: var(--space-5);
-  color: var(--color-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  color: var(--color-text-primary);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.08;
 }
 
 .italic {
-  font-style: italic;
-  color: var(--color-text-primary);
+  font-style: normal;
+  color: var(--color-primary);
 }
 
 .subtitle {
@@ -77,9 +66,7 @@
 .sectionLabel {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-weight: var(--weight-medium);
   color: var(--color-primary);
   margin-bottom: var(--space-2);
 }
@@ -123,7 +110,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: linear-gradient(to bottom, var(--color-primary-light), var(--color-border));
+  background-color: var(--color-border);
   transform: translateX(-50%);
   z-index: 0;
 }
@@ -149,47 +136,46 @@
   position: absolute;
   left: 50%;
   top: 8px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background-color: var(--color-primary);
-  border: 3px solid var(--color-bg-card);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
+  border: 2px solid var(--color-bg-card);
+  box-shadow: 0 0 0 1px var(--color-border);
   transform: translateX(-50%);
   z-index: 2;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transition: transform var(--transition-fast);
 }
 
 .timelineItem:hover .timelineDot {
-  transform: translateX(-50%) scale(1.4);
-  box-shadow: 0 0 0 4px rgba(139, 26, 26, 0.15);
+  transform: translateX(-50%) scale(1.15);
 }
 
 .timelineCard {
   background: var(--color-bg-card);
   padding: var(--space-6);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-medium), box-shadow var(--transition-medium);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .timelineCard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .timelineYear {
   display: inline-block;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary);
   background-color: var(--color-primary-lightest);
-  padding: 2px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   margin-bottom: var(--space-3);
-  letter-spacing: 0.05em;
 }
 
 .timelineCardTitle {
@@ -227,50 +213,47 @@
 .valueCard {
   text-align: center;
   padding: var(--space-8) var(--space-6);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-card);
-  transition: transform var(--transition-medium), box-shadow var(--transition-medium), border-color var(--transition-medium);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .valueCard:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-input);
 }
 
 .valueIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-lightest);
-  color: var(--color-primary);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-section-alt);
+  color: var(--color-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto var(--space-5);
-  transition: transform var(--transition-base), background-color var(--transition-base);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .valueCard:hover .valueIcon {
-  transform: scale(1.1);
-  background-color: var(--color-primary);
-  color: var(--color-bg-card);
+  background-color: var(--color-primary-lightest);
+  color: var(--color-primary);
 }
 
 .valueTitle {
   font-family: var(--font-serif);
   font-size: var(--text-xl);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   margin-bottom: var(--space-1);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
 .valueSubtitle {
   font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: var(--weight-medium);
   color: var(--color-text-muted);
   margin-bottom: var(--space-4);
 }
@@ -356,22 +339,18 @@
 
 .impactItem {
   padding: var(--space-6);
-  transition: transform var(--transition-base);
-}
-
-.impactItem:hover {
-  transform: scale(1.05);
 }
 
 .impactIcon {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.72);
   margin-bottom: var(--space-3);
 }
 
 .impactValue {
   font-family: var(--font-serif);
   font-size: 2.75rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   color: #fff;
   line-height: 1;
   margin-bottom: var(--space-2);
@@ -379,10 +358,8 @@
 
 .impactLabel {
   font-size: var(--text-sm);
-  color: rgba(255, 255, 255, 0.75);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: var(--weight-medium);
 }
 
 /* --- CTA --- */
@@ -418,42 +395,38 @@
 .ctaBtnPrimary {
   display: inline-flex;
   align-items: center;
-  padding: 14px 32px;
+  padding: 12px 32px;
   background-color: var(--color-primary);
   color: #fff !important;
   border-radius: var(--radius-md);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: all var(--transition-base);
-  box-shadow: var(--shadow-md);
+  transition: background-color var(--transition-fast);
+  box-shadow: var(--shadow-sm);
 }
 
 .ctaBtnPrimary:hover {
   background-color: var(--color-primary-dark);
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
 }
 
 .ctaBtnOutline {
   display: inline-flex;
   align-items: center;
-  padding: 14px 32px;
-  border: 1.5px solid var(--color-text-primary);
+  padding: 12px 32px;
+  border: 1px solid var(--color-border-input);
   color: var(--color-text-primary) !important;
-  background: transparent;
+  background: var(--color-bg-card);
   border-radius: var(--radius-md);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-size: 0.9375rem;
   text-decoration: none;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .ctaBtnOutline:hover {
-  background-color: var(--color-primary-lightest);
-  border-color: var(--color-primary);
-  color: var(--color-primary) !important;
-  transform: translateY(-2px);
+  background-color: var(--color-bg-section-alt);
+  border-color: var(--color-text-secondary);
 }
 
 /* --- Animation --- */
@@ -485,11 +458,6 @@
   
   .hero {
     padding: var(--space-16) var(--space-6) var(--space-12);
-  }
-  
-  .hero::before {
-    width: 400px;
-    height: 400px;
   }
 
   .timelineItem {

@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
           if (upsertErr) {
             console.warn(`Profile upsert failed for ${memberId}:`, upsertErr.message);
           } else {
-            console.log(`✅ Auth + profile ready for member ${memberId} (username: ${username})`);
+            console.log(`Auth + profile ready for member ${memberId} (username: ${username})`);
           }
         }
       } catch (err) {

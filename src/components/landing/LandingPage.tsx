@@ -226,15 +226,15 @@ export function EventsSection() {
           <div>
             <h2 className={`${styles.eventsTitle} gsap-events-header`}>Upcoming Events</h2>
             <p className={`${styles.eventsSubtitle} gsap-events-header`}>
-              Come join us! Reconnect with friends, meet new people, and celebrate our community together.
+              Reconnect with friends, meet community members, and celebrate our heritage together.
             </p>
           </div>
         </div>
         
         {loading ? (
-          <p style={{ color: 'var(--color-text-muted)' }}>Loading upcoming events...</p>
+          <p style={{ color: 'var(--color-text-muted)' }}>Loading upcoming events</p>
         ) : events.length === 0 ? (
-          <p style={{ color: 'var(--color-text-muted)' }}>No upcoming events scheduled right now.</p>
+          <p style={{ color: 'var(--color-text-muted)' }}>No upcoming events scheduled</p>
         ) : (
           <div ref={cardsContainerRef} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', width: '100%' }}>
             {events.map((event: Event) => {

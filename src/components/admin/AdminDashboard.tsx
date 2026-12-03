@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Users, Calendar, 
-  Search, Download, UserPlus, TrendingUp, ClipboardList, 
+  Search, Download, UserPlus, ClipboardList, 
   ShieldCheck, Pencil, MoreVertical, Plus, Trash2, X, MapPin, Activity, CheckCircle2, Home, Filter, UserCheck, UserX, Clock
 } from 'lucide-react';
 import styles from './AdminDashboard.module.css';
@@ -71,24 +71,24 @@ const FloatingLabelInput = ({ label, type = 'text', value, onChange, placeholder
   const hasInteracted = value.length > 0;
   
   let borderColor = 'var(--color-border)';
-  if (focused) borderColor = 'var(--color-primary)';
-  else if (hasInteracted && isValid) borderColor = '#16a34a';
-  else if (hasInteracted && !isValid) borderColor = '#dc2626';
+  if (focused) borderColor = 'var(--color-focus-outline)';
+  else if (hasInteracted && isValid) borderColor = 'var(--color-status-verified)';
+  else if (hasInteracted && !isValid) borderColor = 'var(--color-status-danger)';
 
   return (
     <div style={{ position: 'relative' }}>
       <div style={{
         position: 'absolute',
-        top: focused || value ? '-10px' : '14px',
-        left: '14px',
+        top: focused || value ? '-8px' : '12px',
+        left: '12px',
         background: 'var(--color-bg-card)',
         padding: '0 4px',
         fontSize: focused || value ? '0.75rem' : '0.9375rem',
-        color: focused ? 'var(--color-primary)' : 'var(--color-text-muted)',
-        transition: 'all 0.2s',
+        color: focused ? 'var(--color-focus-outline)' : 'var(--color-text-muted)',
+        transition: 'top 160ms cubic-bezier(0.22, 1, 0.36, 1), font-size 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1)',
         pointerEvents: 'none',
         zIndex: 2,
-        fontWeight: focused || value ? 600 : 400
+        fontWeight: focused || value ? 500 : 400
       }}>
         {label}
       </div>
@@ -101,15 +101,16 @@ const FloatingLabelInput = ({ label, type = 'text', value, onChange, placeholder
         onBlur={() => setFocused(false)}
         style={{
           width: '100%',
-          padding: '12px 14px',
-          border: '1.5px solid',
+          padding: '12px 16px',
+          border: '1px solid',
           borderColor,
           borderRadius: '8px',
           fontSize: '0.9375rem',
           outline: 'none',
-          boxShadow: focused ? '0 0 0 3px rgba(139,26,26,0.1)' : 'none',
+          boxShadow: focused ? '0 0 0 3px var(--color-focus-ring)' : 'none',
           background: hasInteracted && isValid && !focused ? 'var(--color-status-verified-bg)' : 'var(--color-bg-input)',
-          transition: 'all 0.2s',
+          color: 'var(--color-text-primary)',
+          transition: 'border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1)',
           boxSizing: 'border-box'
         }}
       />
@@ -524,11 +525,11 @@ export default function AdminDashboard() {
         <div className={styles.dashboardStats}>
           <div className={styles.statCard}>
             <div className={styles.statCardHeader}>
-              <div className={styles.statIconWrapper} style={{ backgroundColor: '#fdf2f2' }}>
-                <Users size={20} color="#8B1A1A" />
+              <div className={styles.statIconWrapper} style={{ backgroundColor: 'var(--color-bg-section-alt)' }}>
+                <Users size={18} strokeWidth={1.5} color="var(--color-text-secondary)" />
               </div>
-              <span className={styles.statTrend}>
-                <TrendingUp size={14} /> +12%
+              <span className={`${styles.statTrend} ${styles.statTrendNeutral}`}>
+                Directory
               </span>
             </div>
             <div className={styles.statValue}>{totalMemberCount || members.length}</div>
@@ -537,11 +538,11 @@ export default function AdminDashboard() {
 
           <div className={styles.statCard}>
             <div className={styles.statCardHeader}>
-              <div className={styles.statIconWrapper} style={{ backgroundColor: '#f0fdf4' }}>
-                <ShieldCheck size={20} color="#16a34a" />
+              <div className={styles.statIconWrapper} style={{ backgroundColor: 'var(--color-bg-section-alt)' }}>
+                <ShieldCheck size={18} strokeWidth={1.5} color="var(--color-text-secondary)" />
               </div>
-              <span className={`${styles.statTrend} ${styles.statTrendNeutral}`}>
-                {members.length > 0 ? Math.round((members.filter(m => m.active).length / members.length) * 100) : 0}%
+              <span className={styles.statTrend}>
+                {members.length > 0 ? Math.round((members.filter(m => m.active).length / members.length) * 100) : 0}% active
               </span>
             </div>
             <div className={styles.statValue}>
@@ -552,20 +553,20 @@ export default function AdminDashboard() {
 
           <div className={styles.statCard}>
             <div className={styles.statCardHeader}>
-              <div className={styles.statIconWrapper} style={{ backgroundColor: '#eff6ff' }}>
-                <Home size={20} color="#2563eb" />
+              <div className={styles.statIconWrapper} style={{ backgroundColor: 'var(--color-bg-section-alt)' }}>
+                <Home size={18} strokeWidth={1.5} color="var(--color-text-secondary)" />
               </div>
             </div>
             <div className={styles.statValue}>
               {formedFamiliesCount}
             </div>
-            <div className={styles.statLabel}>No. of Families</div>
+            <div className={styles.statLabel}>Registered Families</div>
           </div>
 
           <div className={styles.statCard}>
             <div className={styles.statCardHeader}>
-              <div className={styles.statIconWrapper} style={{ backgroundColor: '#faf5ff' }}>
-                <Activity size={20} color="#7c3aed" />
+              <div className={styles.statIconWrapper} style={{ backgroundColor: 'var(--color-bg-section-alt)' }}>
+                <Activity size={18} strokeWidth={1.5} color="var(--color-text-secondary)" />
               </div>
             </div>
             <div className={styles.statValue}>
@@ -631,7 +632,7 @@ export default function AdminDashboard() {
               <Search size={18} className={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Search members by name or email..."
+                placeholder="Search by name or email"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -915,8 +916,8 @@ export default function AdminDashboard() {
                 }}>
                   <UserCheck size={28} color="#16a34a" />
                 </div>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
-                  All caught up!
+                <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '8px' }}>
+                  All caught up
                 </h3>
                 <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9375rem' }}>
                   No new members are pending approval at this time.
@@ -1067,7 +1068,7 @@ export default function AdminDashboard() {
                     isValid={!!eventForm.date}
                   />
                   <div>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-secondary)', marginBottom: '4px', display: 'block' }}>Time</label>
+                    <label style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '4px', display: 'block' }}>Time</label>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <input
                         type="text"
@@ -1078,9 +1079,9 @@ export default function AdminDashboard() {
                           setEventForm(f => ({ ...f, time: val ? `${val} ${currentPeriod}` : '' }));
                         }}
                         placeholder="6:30"
-                        style={{ width: '100%', padding: '12px 14px', border: '1.5px solid var(--color-border)', borderRadius: '8px', fontSize: '0.9375rem', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                        onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
-                        onBlur={(e) => e.target.style.borderColor = 'var(--color-border)'}
+                        style={{ width: '100%', padding: '12px 16px', border: '1px solid var(--color-border-input)', borderRadius: '8px', fontSize: '0.9375rem', outline: 'none', transition: 'border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1)', boxSizing: 'border-box', background: 'var(--color-bg-input)', color: 'var(--color-text-primary)' }}
+                        onFocus={(e) => { e.target.style.borderColor = 'var(--color-focus-outline)'; e.target.style.boxShadow = '0 0 0 3px var(--color-focus-ring)'; }}
+                        onBlur={(e) => { e.target.style.borderColor = 'var(--color-border-input)'; e.target.style.boxShadow = 'none'; }}
                       />
                       <select
                         value={eventForm.time.match(/AM|PM/)?.[0] || 'PM'}
@@ -1088,9 +1089,9 @@ export default function AdminDashboard() {
                           const val = eventForm.time.replace(/ (AM|PM)$/, '') || '12:00';
                           setEventForm(f => ({ ...f, time: `${val} ${e.target.value}` }));
                         }}
-                        style={{ padding: '12px', border: '1.5px solid var(--color-border)', borderRadius: '8px', background: 'var(--color-bg-input)', fontSize: '0.9375rem', cursor: 'pointer', outline: 'none' }}
-                        onFocus={(e) => e.target.style.borderColor = 'var(--color-primary)'}
-                        onBlur={(e) => e.target.style.borderColor = 'var(--color-border)'}
+                        style={{ padding: '12px', border: '1px solid var(--color-border-input)', borderRadius: '8px', background: 'var(--color-bg-input)', color: 'var(--color-text-primary)', fontSize: '0.9375rem', cursor: 'pointer', outline: 'none' }}
+                        onFocus={(e) => { e.target.style.borderColor = 'var(--color-focus-outline)'; e.target.style.boxShadow = '0 0 0 3px var(--color-focus-ring)'; }}
+                        onBlur={(e) => { e.target.style.borderColor = 'var(--color-border-input)'; e.target.style.boxShadow = 'none'; }}
                       >
                         <option value="AM">AM</option>
                         <option value="PM">PM</option>
@@ -1108,27 +1109,27 @@ export default function AdminDashboard() {
                 />
                 
                 <div style={{ position: 'relative' }}>
-                  <label style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--color-text-secondary)', marginBottom: '4px', display: 'block' }}>Description</label>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '4px', display: 'block' }}>Description</label>
                   <textarea
                     value={eventForm.description}
                     onChange={(e) => setEventForm(f => ({ ...f, description: e.target.value }))}
-                    placeholder="Describe the event..."
+                    placeholder="Describe the event"
                     rows={3}
-                    style={{ width: '100%', padding: '12px 14px', border: '1.5px solid var(--color-border)', borderRadius: '8px', fontSize: '0.9375rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box', transition: 'all 0.2s', background: 'var(--color-bg-input)' }}
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--color-primary)'; e.target.style.boxShadow = '0 0 0 3px rgba(139,26,26,0.1)'; }}
-                    onBlur={(e) => { e.target.style.borderColor = eventForm.description.length > 5 ? '#16a34a' : 'var(--color-border)'; e.target.style.boxShadow = 'none'; e.target.style.background = eventForm.description.length > 5 ? '#f0fdf4' : 'var(--color-bg-input)'; }}
+                    style={{ width: '100%', padding: '12px 16px', border: '1px solid var(--color-border-input)', borderRadius: '8px', fontSize: '0.9375rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit', boxSizing: 'border-box', transition: 'border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1)', background: 'var(--color-bg-input)', color: 'var(--color-text-primary)' }}
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--color-focus-outline)'; e.target.style.boxShadow = '0 0 0 3px var(--color-focus-ring)'; }}
+                    onBlur={(e) => { e.target.style.borderColor = eventForm.description.length > 5 ? 'var(--color-status-verified)' : 'var(--color-border-input)'; e.target.style.boxShadow = 'none'; e.target.style.background = eventForm.description.length > 5 ? 'var(--color-status-verified-bg)' : 'var(--color-bg-input)'; }}
                   />
                 </div>
-                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '8px' }}>
                   <button
                     onClick={() => { setIsEventModalOpen(false); setEditingEvent(null); }}
-                    style={{ padding: '10px 24px', border: '1.5px solid var(--color-border)', borderRadius: '8px', background: 'transparent', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-secondary)', transition: 'all 0.2s' }}
+                    style={{ padding: '12px 24px', border: '1px solid var(--color-border)', borderRadius: '8px', background: 'transparent', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text-secondary)', transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveEvent}
-                    style={{ padding: '10px 24px', border: 'none', borderRadius: '8px', background: 'var(--color-primary)', color: '#fff', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600, transition: 'all 0.2s', boxShadow: '0 4px 14px rgba(139,26,26,0.25)' }}
+                    style={{ padding: '12px 24px', border: 'none', borderRadius: '8px', background: 'var(--color-primary)', color: '#fff', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500, transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     {editingEvent ? 'Save Changes' : 'Create Event'}
                   </button>

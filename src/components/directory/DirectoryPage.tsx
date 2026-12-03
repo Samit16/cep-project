@@ -226,7 +226,7 @@ export default function DirectoryPage() {
           <Search size={18} className={styles.searchIcon} />
           <input 
             type="text" 
-            placeholder="Search by name or keyword..." 
+            placeholder="Search by name or keyword" 
             value={searchQuery}
             onChange={handleSearchChange}
           />

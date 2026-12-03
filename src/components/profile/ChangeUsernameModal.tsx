@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, User, CheckCircle2, AlertTriangle, AtSign } from 'lucide-react';
+import { X, User, CheckCircle2, AlertTriangle, AtSign, Check } from 'lucide-react';
 import styles from './ChangePasswordModal.module.css';
 import { ApiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
@@ -134,7 +134,7 @@ export default function ChangeUsernameModal({ currentUsername, onClose, onSucces
                 </div>
                 {newUsername.length > 0 && (
                   <span className={`${styles.passwordHint} ${isValid ? styles.passwordMatch : styles.passwordMismatch}`}>
-                    {isValid ? '✓ Username looks good' : (validate(newUsername.toLowerCase()) || '')}
+                    {isValid ? <><Check size={14} strokeWidth={1.5} /> Username looks good</> : (validate(newUsername.toLowerCase()) || '')}
                   </span>
                 )}
               </div>
@@ -155,7 +155,7 @@ export default function ChangeUsernameModal({ currentUsername, onClose, onSucces
               <div className={`${styles.iconContainer} ${styles.iconContainerSuccess}`}>
                 <CheckCircle2 size={28} />
               </div>
-              <h3 className={styles.stepTitle}>Username Changed!</h3>
+              <h3 className={styles.stepTitle}>Username Changed</h3>
               <p className={styles.stepDescription}>
                 Your username has been updated to <strong>@{savedUsername}</strong>. Use this new username to sign in from now on.
               </p>

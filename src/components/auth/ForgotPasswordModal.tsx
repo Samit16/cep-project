@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Mail, KeyRound, Lock, Eye, EyeOff, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, Mail, KeyRound, Lock, Eye, EyeOff, CheckCircle2, ArrowRight, Check } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
 import styles from './ForgotPasswordModal.module.css';
@@ -223,7 +223,7 @@ export default function ForgotPasswordModal({ onClose }: ForgotPasswordModalProp
                 </div>
                 {confirmPassword.length > 0 && (
                   <span className={`${styles.passwordHint} ${passwordsMatch ? styles.passwordMatch : styles.passwordMismatch}`}>
-                    {passwordsMatch ? '✓ Passwords match' : '✗ Passwords do not match'}
+                    {passwordsMatch ? <><Check size={14} strokeWidth={1.5} /> Passwords match</> : <><X size={14} strokeWidth={1.5} /> Passwords do not match</>}
                   </span>
                 )}
               </div>
@@ -253,7 +253,7 @@ export default function ForgotPasswordModal({ onClose }: ForgotPasswordModalProp
               <div className={styles.successIcon}>
                 <CheckCircle2 size={36} />
               </div>
-              <h3 className={styles.stepTitle}>Password Reset Complete!</h3>
+              <h3 className={styles.stepTitle}>Password Reset Complete</h3>
               <p className={styles.stepDesc}>
                 Your password has been successfully updated. Your old password has been erased and only your new password will work now.
               </p>

@@ -501,7 +501,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
     setIsRequestingUpdate(true);
     try {
       await ApiClient.post(`/members/${targetId}/request-update`, {});
-      toast('Update request sent to this member successfully!', 'success');
+      toast('Update request sent to this member', 'success');
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to send update request', 'error');
     } finally {
@@ -718,23 +718,21 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
       {/* Duplicate Profile Detection Banner */}
       {isSelectedMyOwn && duplicateProfiles.length > 0 && !duplicateBannerDismissed && (
         <div className={`${styles.notificationBanner} gsap-profile-anim`} style={{
-          background: 'linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%)',
-          borderLeft: '4px solid #f59e0b',
-          marginBottom: '1.25rem',
+          marginBottom: '20px',
         }}>
           <div className={styles.notificationContent}>
-            <Copy size={20} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+            <Copy size={20} className={styles.notificationIcon} />
             <div style={{ flex: 1 }}>
-              <strong style={{ color: '#92400e' }}>Duplicate Profile Detected</strong>
-              <p style={{ color: '#78350f', fontSize: '0.85rem', marginTop: '4px', marginBottom: '8px' }}>
-                We found {duplicateProfiles.length} other profile{duplicateProfiles.length > 1 ? 's' : ''} with the same name as yours. Only one should exist. Please choose how to resolve this:
+              <strong>Duplicate Profile Detected</strong>
+              <p style={{ marginTop: '4px', marginBottom: '8px' }}>
+                We found {duplicateProfiles.length} other profile{duplicateProfiles.length > 1 ? 's' : ''} with the same name as yours. Only one should exist. Choose how to resolve this:
               </p>
               {duplicateProfiles.map(dup => (
                 <div key={dup.id} style={{
-                  background: 'rgba(255,255,255,0.7)',
-                  border: '1px solid #fcd34d',
+                  background: 'var(--color-bg-card)',
+                  border: '1px solid var(--color-border)',
                   borderRadius: '8px',
-                  padding: '10px 14px',
+                  padding: '12px 16px',
                   marginBottom: '8px',
                   display: 'flex',
                   alignItems: 'center',
@@ -742,19 +740,19 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
                   gap: '12px',
                   flexWrap: 'wrap',
                 }}>
-                  <span style={{ fontWeight: 600, color: '#92400e', fontSize: '0.875rem' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--color-text-primary)', fontSize: '0.875rem' }}>
                     {dup.name}
                     {dup.same_family && (
-                      <span style={{ marginLeft: '8px', fontSize: '0.7rem', background: '#fde68a', color: '#78350f', padding: '2px 6px', borderRadius: '10px' }}>Same Family</span>
+                      <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'var(--color-bg-section-alt)', color: 'var(--color-text-secondary)', padding: '2px 8px', borderRadius: '8px' }}>Same Family</span>
                     )}
                   </span>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       onClick={() => handleDeleteOtherDuplicate(dup.id, dup.name)}
                       style={{
-                        padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600,
-                        background: '#dc2626', color: '#fff', border: 'none',
-                        borderRadius: '6px', cursor: 'pointer',
+                        padding: '8px 12px', fontSize: '0.8125rem', fontWeight: 500,
+                        background: 'var(--color-status-danger)', color: '#fff', border: 'none',
+                        borderRadius: '8px', cursor: 'pointer',
                       }}
                     >
                       Delete &quot;{dup.name}&quot;
@@ -762,9 +760,9 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
                     <button
                       onClick={handleDeleteSelf}
                       style={{
-                        padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600,
-                        background: 'transparent', color: '#dc2626',
-                        border: '1px solid #dc2626', borderRadius: '6px', cursor: 'pointer',
+                        padding: '8px 12px', fontSize: '0.8125rem', fontWeight: 500,
+                        background: 'transparent', color: 'var(--color-status-danger)',
+                        border: '1px solid var(--color-status-danger)', borderRadius: '8px', cursor: 'pointer',
                       }}
                     >
                       Delete My Profile
@@ -776,7 +774,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
           </div>
           <button
             onClick={() => setDuplicateBannerDismissed(true)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#92400e', padding: '4px', alignSelf: 'flex-start', flexShrink: 0 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: '4px', alignSelf: 'flex-start', flexShrink: 0 }}
             title="Dismiss (will reappear on next visit)"
           >
             <X size={16} />
