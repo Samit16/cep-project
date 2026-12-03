@@ -745,6 +745,15 @@ export default function AdminDashboard() {
                         >
                           <Pencil size={14} /> Edit Member
                         </button>
+                        <button
+                          className={styles.dropdownItem}
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            router.push(`/directory/${member.id}`);
+                          }}
+                        >
+                          <Users size={14} /> Manage Family &amp; Profile
+                        </button>
                         {member.role !== 'admin' && (
                           <button
                             className={styles.dropdownItem}
