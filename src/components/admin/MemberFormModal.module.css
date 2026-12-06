@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(69, 13, 13, 0.4);
+  background-color: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -11,14 +11,15 @@
 }
 
 .modal {
-  background-color: #fff;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  animation: modalEnter 0.3s ease-out;
+  box-shadow: var(--shadow-xl);
+  animation: modalEnter 220ms var(--ease-out);
 }
 
 @keyframes modalEnter {
@@ -48,7 +49,7 @@
   cursor: pointer;
   padding: 4px;
   border-radius: var(--radius-md);
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .closeBtn:hover {
@@ -90,19 +91,21 @@
 .formGroup input,
 .formGroup select {
   width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
   font-size: 0.9375rem;
   font-family: var(--font-sans);
-  transition: border-color 0.2s;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .formGroup input:focus,
 .formGroup select:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-lightest);
+  border-color: var(--color-focus-outline);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .footer {
@@ -115,30 +118,30 @@
 }
 
 .cancelBtn {
-  padding: 10px 20px;
+  padding: 12px 20px;
   background: transparent;
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .cancelBtn:hover {
   background-color: var(--color-bg-section-alt);
-  border-color: var(--color-text-muted);
+  border-color: var(--color-border-input);
 }
 
 .saveBtn {
-  padding: 10px 24px;
+  padding: 12px 24px;
   background-color: var(--color-primary);
   border: none;
   border-radius: var(--radius-md);
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color var(--transition-fast);
 }
 
 .saveBtn:hover {
@@ -149,12 +152,12 @@
 .credentialsBox {
   display: flex;
   gap: var(--space-3);
-  background: linear-gradient(135deg, #fef3c7 0%, #fef9ec 100%);
-  border: 1.5px solid #f59e0b;
+  background: var(--color-status-pending-bg);
+  border: 1px solid var(--color-status-pending);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin-bottom: var(--space-5);
-  animation: fadeIn 0.25s ease-out;
+  animation: fadeIn 200ms var(--ease-out);
 }
 
 @keyframes fadeIn {

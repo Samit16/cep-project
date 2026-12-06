@@ -176,20 +176,75 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: authResult.error }, { status: authResult.status || 401 });
     }
     const user = authResult.user;
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
 
-    if (!user?.member_id || !user?.family_id) {
-      return NextResponse.json({ error: 'User does not have an associated profile/family.' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     }
 
-    const body = await request.json();
     const targetMemberId = body.member_id;
     const inputRelation = (body.relation || '').trim().toLowerCase();
+    const requestedFamilyId = body.target_family_id ? String(body.target_family_id) : null;
+    const requestedAnchorMemberId = body.target_member_id ? String(body.target_member_id) : null;
 
     if (!targetMemberId) {
       return NextResponse.json({ error: 'Target member_id is required.' }, { status: 400 });
     }
 
     const supabase = createServerSupabase();
+
+    let destinationFamilyId: string | null = user.family_id || null;
+
+    if (requestedFamilyId && requestedFamilyId !== user.family_id) {
+      if (!isCommittee) {
+        return NextResponse.json({ error: 'Forbidden: you can only link members to your own family.' }, { status: 403 });
+      }
+      destinationFamilyId = requestedFamilyId;
+    } else if (requestedAnchorMemberId && requestedAnchorMemberId !== user.member_id) {
+      if (!isCommittee) {
+        return NextResponse.json({ error: 'Forbidden: you can only link members to your own family.' }, { status: 403 });
+      }
+      const { data: anchorMember, error: anchorErr } = await supabase
+        .from('members')
+        .select('id, family_id, first_name, middle_name, last_name')
+        .eq('id', requestedAnchorMemberId)
+        .single();
+
+      if (anchorErr || !anchorMember) {
+        return NextResponse.json({ error: 'Destination member not found.' }, { status: 404 });
+      }
+
+      if (anchorMember.family_id) {
+        destinationFamilyId = anchorMember.family_id;
+      } else {
+        const fullName = `${anchorMember.first_name || ''} ${anchorMember.middle_name || ''} ${anchorMember.last_name || ''}`.replace(/\s+/g, ' ').trim();
+        const { data: newFamily, error: famErr } = await supabase
+          .from('families')
+          .insert({ name: `${fullName || 'Unknown'} Family` })
+          .select('id')
+          .single();
+
+        if (famErr || !newFamily) {
+          return NextResponse.json({ error: 'Failed to create family for destination member.' }, { status: 500 });
+        }
+
+        const { error: linkErr } = await supabase
+          .from('members')
+          .update({ family_id: newFamily.id })
+          .eq('id', anchorMember.id);
+
+        if (linkErr) {
+          return NextResponse.json({ error: 'Failed to assign family to destination member.' }, { status: 500 });
+        }
+
+        destinationFamilyId = newFamily.id;
+      }
+    }
+
+    if (!destinationFamilyId) {
+      return NextResponse.json({ error: 'Destination member/user does not have an associated family.' }, { status: 400 });
+    }
 
     // Fetch existing member
     const { data: existingMember, error: exError } = await supabase
@@ -203,46 +258,52 @@ export async function POST(request: NextRequest) {
     }
 
     const existingFamilyId = existingMember.family_id;
-    const userFamilyId = user.family_id;
 
-    if (existingFamilyId === userFamilyId) {
+    if (existingFamilyId === destinationFamilyId) {
       return NextResponse.json({
         ...existingMember,
         name: `${existingMember.first_name || ''} ${existingMember.middle_name || ''} ${existingMember.last_name || ''}`.replace(/\s+/g, ' ').trim(),
       });
     }
 
-    // Merge families (move target family into user's family)
-    const { data: familyMembersTarget, error: fetchTargetErr } = await supabase
-      .from('members')
-      .select('*')
-      .eq('family_id', existingFamilyId);
+    // Merge families (move target family or solo member into destination family)
+    let familyMembersTarget = [existingMember];
+    if (existingFamilyId) {
+      const { data: fetchedTargetMembers, error: fetchTargetErr } = await supabase
+        .from('members')
+        .select('*')
+        .eq('family_id', existingFamilyId);
 
-    if (fetchTargetErr || !familyMembersTarget || familyMembersTarget.length === 0) {
-      return NextResponse.json({ error: 'Failed to fetch target family for merge.' }, { status: 500 });
+      if (fetchTargetErr || !fetchedTargetMembers || fetchedTargetMembers.length === 0) {
+        return NextResponse.json({ error: 'Failed to fetch target family for merge.' }, { status: 500 });
+      }
+      familyMembersTarget = fetchedTargetMembers;
     }
 
     const targetMember = existingMember;
 
-    // The user's primary member (or the logged in user)
-    const { data: familyMembersUser } = await supabase
+    // Fetch destination family members to locate the anchor/primary member
+    const { data: familyMembersDestination } = await supabase
       .from('members')
       .select('*')
-      .eq('family_id', userFamilyId);
-      
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const userMember = familyMembersUser?.find((m: any) => m.id === user.member_id) || familyMembersUser?.find((m: any) => !m.relation) || familyMembersUser?.[0];
+      .eq('family_id', destinationFamilyId);
 
-    if (!userMember) {
-      return NextResponse.json({ error: 'Failed to find user member record.' }, { status: 500 });
+    const anchorId = requestedAnchorMemberId || user.member_id;
+    const anchorMember =
+      familyMembersDestination?.find((m: { id: string; relation?: string | null }) => !m.relation) ||
+      (anchorId ? familyMembersDestination?.find((m: { id: string; relation?: string | null }) => m.id === anchorId) : null) ||
+      familyMembersDestination?.[0];
+
+    if (!anchorMember) {
+      return NextResponse.json({ error: 'Failed to find destination family member record.' }, { status: 500 });
     }
 
-    const relTargetToUser = inputRelation; // Target is [inputRelation] of User
+    const relTargetToUser = inputRelation; // Target is [inputRelation] of Primary/Anchor
 
     const updates = [
       {
         id: targetMember.id,
-        family_id: userFamilyId,
+        family_id: destinationFamilyId,
         relation: relTargetToUser,
       }
     ];
@@ -250,11 +311,11 @@ export async function POST(request: NextRequest) {
     for (const m of familyMembersTarget) {
       if (m.id === targetMember.id) continue;
       const relMToTarget = (m.relation || '').trim().toLowerCase();
-      // Relation of M to User = relation of M to Target + relation of Target to User
+      // Relation of M to Anchor = relation of M to Target + relation of Target to Anchor
       const relMToUser = determineChainedRelation(relMToTarget, relTargetToUser, m.gender);
       updates.push({
         id: m.id,
-        family_id: userFamilyId,
+        family_id: destinationFamilyId,
         relation: relMToUser,
       });
     }
@@ -266,7 +327,9 @@ export async function POST(request: NextRequest) {
         .eq('id', up.id);
     }
 
-    await supabase.from('families').delete().eq('id', existingFamilyId);
+    if (existingFamilyId) {
+      await supabase.from('families').delete().eq('id', existingFamilyId);
+    }
 
     const { data: finalMember } = await supabase.from('members').select('*').eq('id', targetMemberId).single();
 

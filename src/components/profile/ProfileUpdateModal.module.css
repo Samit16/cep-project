@@ -43,9 +43,9 @@
   border: none;
   color: var(--color-text-muted);
   cursor: pointer;
-  padding: 0.5rem;
-  border-radius: 50%;
-  transition: all 0.2s;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .closeBtn:hover {
@@ -92,36 +92,38 @@
 }
 
 .input, .select {
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
+  padding: 12px;
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
-  font-family: var(--font-inter);
-  font-size: 1rem;
-  transition: all 0.2s;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .input:focus, .select:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(139, 26, 26, 0.1);
+  border-color: var(--color-focus-outline);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .modalFooter {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .cancelBtn {
-  padding: 0.75rem 1.5rem;
+  padding: 12px 24px;
   border: 1px solid var(--color-border);
   background: var(--color-bg-card);
   color: var(--color-text-primary);
   border-radius: var(--radius-md);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast);
 }
 
 .cancelBtn:hover {
@@ -129,7 +131,7 @@
 }
 
 .submitBtn {
-  padding: 0.75rem 1.5rem;
+  padding: 12px 24px;
   background: var(--color-primary);
   color: white;
   border: none;
@@ -138,12 +140,11 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .submitBtn:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
+  background: var(--color-primary-dark);
 }
 
 .submitBtn:disabled {

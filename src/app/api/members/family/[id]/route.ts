@@ -29,7 +29,8 @@ export async function PUT(
       return NextResponse.json({ error: 'Member not found' }, { status: 404 });
     }
 
-    if (!user.family_id || targetMember.family_id !== user.family_id) {
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+    if (!isCommittee && (!user.family_id || targetMember.family_id !== user.family_id)) {
       return NextResponse.json({ error: 'You can only edit members in your own family.' }, { status: 403 });
     }
 
@@ -131,13 +132,19 @@ export async function GET(
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
-    if (!user.family_id || member.family_id !== user.family_id) {
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+    if (!isCommittee && (!user.family_id || member.family_id !== user.family_id)) {
       return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
+    const sanitizedMember = { ...member };
+    if (sanitizedMember.email?.includes('@kvonagpur.com')) {
+      sanitizedMember.email = '';
+    }
+
     return NextResponse.json({
-      ...member,
-      name: `${member.first_name || ''} ${member.middle_name || ''} ${member.last_name || ''}`.replace(/\s+/g, ' ').trim(),
+      ...sanitizedMember,
+      name: `${sanitizedMember.first_name || ''} ${sanitizedMember.middle_name || ''} ${sanitizedMember.last_name || ''}`.replace(/\s+/g, ' ').trim(),
     });
   } catch (error: unknown) {
     console.error('Error in GET /api/members/family/[id]:', error);
@@ -176,7 +183,8 @@ export async function DELETE(
       return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
     }
 
-    if (!user.family_id || targetMember.family_id !== user.family_id) {
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+    if (!isCommittee && (!user.family_id || targetMember.family_id !== user.family_id)) {
       return NextResponse.json({ error: 'You can only remove members from your own family.' }, { status: 403 });
     }
 
@@ -184,9 +192,25 @@ export async function DELETE(
     // If so, unlink it rather than deleting — the auth account remains but is detached
     const { data: linkedProfile } = await supabase
       .from('profiles')
-      .select('id')
+      .select('id, role')
       .eq('member_id', targetMemberId)
       .maybeSingle();
+
+    if (linkedProfile?.role === 'admin') {
+      return NextResponse.json({ error: 'Administrator accounts cannot be removed.' }, { status: 403 });
+    }
+
+    if (
+      user.role === 'committee' &&
+      targetMember.family_id !== user.family_id &&
+      linkedProfile &&
+      (linkedProfile.role === 'committee' || linkedProfile.role === 'admin')
+    ) {
+      return NextResponse.json(
+        { error: 'Committee members can only remove regular (non-committee) members from other families.' },
+        { status: 403 }
+      );
+    }
 
     if (linkedProfile) {
       // Unlink the profile from this member — member gets detached but auth account stays

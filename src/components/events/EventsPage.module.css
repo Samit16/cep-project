@@ -6,7 +6,8 @@
 .hero {
   padding: var(--space-16) var(--space-8);
   text-align: center;
-  background: radial-gradient(circle at top, var(--color-bg-card), var(--color-bg-warm));
+  background-color: var(--color-bg-warm);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .heroContent {
@@ -22,7 +23,7 @@
 }
 
 .italic {
-  font-style: italic;
+  font-style: normal;
   color: var(--color-text-primary);
 }
 
@@ -54,14 +55,14 @@
 
 .filterBtn {
   padding: 8px 24px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text-secondary);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .filterBtn:hover {
@@ -89,17 +90,19 @@
 
 .eventCard {
   background: var(--color-bg-card);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  transition: transform 0.3s ease;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
   display: flex;
   flex-direction: column;
 }
 
 .eventCard:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-input);
 }
 
 .eventImage {
@@ -118,27 +121,28 @@
   top: 16px;
   left: 16px;
   background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   padding: 8px 12px;
   border-radius: var(--radius-md);
   text-align: center;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  min-width: 50px;
+  min-width: 56px;
 }
 
 .day {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary);
   line-height: 1;
 }
 
 .month {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
-  text-transform: uppercase;
 }
 
 .eventContent {
@@ -218,15 +222,15 @@
 }
 
 .registerBtn {
-  padding: 10px 24px;
+  padding: 12px 24px;
   background-color: var(--color-primary);
   color: #fff;
   border: none;
   border-radius: var(--radius-md);
-  font-weight: 600;
+  font-weight: var(--weight-medium);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color var(--transition-fast);
 }
 
 .registerBtn:hover {

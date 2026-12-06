@@ -501,7 +501,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
     setIsRequestingUpdate(true);
     try {
       await ApiClient.post(`/members/${targetId}/request-update`, {});
-      toast('Update request sent to this member successfully!', 'success');
+      toast('Update request sent to this member', 'success');
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to send update request', 'error');
     } finally {
@@ -544,7 +544,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
     }
     
     // Check if email needs verification (only for the main logged-in user)
-    if (savedMember.id === member?.id && savedMember.email && !savedMember.email_verified) {
+    if (isMyProfile && savedMember.id === member?.id && savedMember.email && !savedMember.email_verified) {
       setEmailModalMode('verify');
       setIsVerifyEmailModalOpen(true);
     }
@@ -575,12 +575,18 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
       if (!selectedMember.family_id) {
         // Solo member — create a family for them and enroll in directory
         const result = await ApiClient.post<{ success: boolean; family_id: string; family_name: string }>(
-          '/members/me/show-in-directory', {}
+          '/members/me/show-in-directory',
+          { memberId: selectedMember.id }
         );
         // Update local state so subsequent actions know the family_id
         setMember(prev => prev ? { ...prev, family_id: result.family_id } : prev);
         setSelectedMember(prev => prev ? { ...prev, family_id: result.family_id } : prev);
-        toast(`You will now appear in the directory as "${result.family_name}"`, 'success');
+        toast(
+          isMyProfile
+            ? `You will now appear in the directory as "${result.family_name}"`
+            : `This member will now appear in the directory as "${result.family_name}"`,
+          'success'
+        );
       } else {
         // Multi-member family — update the family name
         const familyName = `${nameStr} Family`;
@@ -598,7 +604,9 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
 
   const handleRemoveMember = async (fm: Member) => {
     const name = fm.name || `${fm.first_name || ''} ${fm.last_name || ''}`.trim() || 'this member';
-    const confirmed = window.confirm(`Remove ${name} from your family? This cannot be undone.`);
+    const confirmed = window.confirm(
+      `Remove ${name} from ${isMyProfile ? 'your' : 'this'} family? This cannot be undone.`
+    );
     if (!confirmed) return;
 
     const memberId = fm.id || fm._id;
@@ -612,7 +620,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
       if (selectedMember?.id === memberId || selectedMember?._id === memberId) {
         setSelectedMember(member);
       }
-      toast(`${name} has been removed from your family.`, 'success');
+      toast(`${name} has been removed from ${isMyProfile ? 'your' : 'this'} family.`, 'success');
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to remove member.', 'error');
     } finally {
@@ -671,8 +679,12 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
   const initials = `${firstName?.[0] || ''}${lastName?.[0] || ''}`;
 
   const isCommitteeViewingOther = !isMyProfile && (role === 'admin' || role === 'committee');
+  const canManageFamily = isMyProfile || isCommitteeViewingOther;
   // True if the user is looking at their own personal record within the family
   const isSelectedMyOwn = isMyProfile && displayMember.id === member?.id;
+  const primaryFamilyMember = familyMembers.length > 0
+    ? (familyMembers.find(m => PRIMARY_RELS.includes((m.relation || '').trim().toLowerCase())) || familyMembers[0])
+    : member;
 
   const renderProfileDetail = () => (
     <div className={styles.detailPanel}>
@@ -706,23 +718,21 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
       {/* Duplicate Profile Detection Banner */}
       {isSelectedMyOwn && duplicateProfiles.length > 0 && !duplicateBannerDismissed && (
         <div className={`${styles.notificationBanner} gsap-profile-anim`} style={{
-          background: 'linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%)',
-          borderLeft: '4px solid #f59e0b',
-          marginBottom: '1.25rem',
+          marginBottom: '20px',
         }}>
           <div className={styles.notificationContent}>
-            <Copy size={20} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+            <Copy size={20} className={styles.notificationIcon} />
             <div style={{ flex: 1 }}>
-              <strong style={{ color: '#92400e' }}>Duplicate Profile Detected</strong>
-              <p style={{ color: '#78350f', fontSize: '0.85rem', marginTop: '4px', marginBottom: '8px' }}>
-                We found {duplicateProfiles.length} other profile{duplicateProfiles.length > 1 ? 's' : ''} with the same name as yours. Only one should exist. Please choose how to resolve this:
+              <strong>Duplicate Profile Detected</strong>
+              <p style={{ marginTop: '4px', marginBottom: '8px' }}>
+                We found {duplicateProfiles.length} other profile{duplicateProfiles.length > 1 ? 's' : ''} with the same name as yours. Only one should exist. Choose how to resolve this:
               </p>
               {duplicateProfiles.map(dup => (
                 <div key={dup.id} style={{
-                  background: 'rgba(255,255,255,0.7)',
-                  border: '1px solid #fcd34d',
+                  background: 'var(--color-bg-card)',
+                  border: '1px solid var(--color-border)',
                   borderRadius: '8px',
-                  padding: '10px 14px',
+                  padding: '12px 16px',
                   marginBottom: '8px',
                   display: 'flex',
                   alignItems: 'center',
@@ -730,19 +740,19 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
                   gap: '12px',
                   flexWrap: 'wrap',
                 }}>
-                  <span style={{ fontWeight: 600, color: '#92400e', fontSize: '0.875rem' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--color-text-primary)', fontSize: '0.875rem' }}>
                     {dup.name}
                     {dup.same_family && (
-                      <span style={{ marginLeft: '8px', fontSize: '0.7rem', background: '#fde68a', color: '#78350f', padding: '2px 6px', borderRadius: '10px' }}>Same Family</span>
+                      <span style={{ marginLeft: '8px', fontSize: '0.75rem', background: 'var(--color-bg-section-alt)', color: 'var(--color-text-secondary)', padding: '2px 8px', borderRadius: '8px' }}>Same Family</span>
                     )}
                   </span>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       onClick={() => handleDeleteOtherDuplicate(dup.id, dup.name)}
                       style={{
-                        padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600,
-                        background: '#dc2626', color: '#fff', border: 'none',
-                        borderRadius: '6px', cursor: 'pointer',
+                        padding: '8px 12px', fontSize: '0.8125rem', fontWeight: 500,
+                        background: 'var(--color-status-danger)', color: '#fff', border: 'none',
+                        borderRadius: '8px', cursor: 'pointer',
                       }}
                     >
                       Delete &quot;{dup.name}&quot;
@@ -750,9 +760,9 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
                     <button
                       onClick={handleDeleteSelf}
                       style={{
-                        padding: '6px 14px', fontSize: '0.8rem', fontWeight: 600,
-                        background: 'transparent', color: '#dc2626',
-                        border: '1px solid #dc2626', borderRadius: '6px', cursor: 'pointer',
+                        padding: '8px 12px', fontSize: '0.8125rem', fontWeight: 500,
+                        background: 'transparent', color: 'var(--color-status-danger)',
+                        border: '1px solid var(--color-status-danger)', borderRadius: '8px', cursor: 'pointer',
                       }}
                     >
                       Delete My Profile
@@ -764,7 +774,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
           </div>
           <button
             onClick={() => setDuplicateBannerDismissed(true)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#92400e', padding: '4px', alignSelf: 'flex-start', flexShrink: 0 }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', padding: '4px', alignSelf: 'flex-start', flexShrink: 0 }}
             title="Dismiss (will reappear on next visit)"
           >
             <X size={16} />
@@ -790,40 +800,58 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
             A valued member of the KVO Nagpur community.
           </p>
           <div className={styles.profileActions}>
-            {/* Edit Profile — only if managing own family */}
-            {isMyProfile && (
+            {/* Edit Profile & Family Management — own family or committee/admin */}
+            {canManageFamily && (
               <>
                 <button className={styles.editProfileBtn} onClick={() => handleEditFamilyMember(displayMember)}>
                   <Pencil size={16} /> Edit Member
                 </button>
                 {/* Show in Directory */}
                 {familyMembers.length > 1 ? (
-                  <button 
-                    className={styles.editProfileBtn} 
-                    style={{ backgroundColor: 'var(--color-bg-section-alt)', border: '1px solid var(--color-border)' }}
-                    onClick={handleSetPrimary}
-                    disabled={isSettingPrimary}
-                    title="Show this member's name as the family name in the directory"
-                  >
-                    <Users size={16} /> {isSettingPrimary ? 'Setting...' : 'Show in Directory'}
-                  </button>
+                  <>
+                    <button 
+                      className={styles.privacyBtn}
+                      onClick={handleSetPrimary}
+                      disabled={isSettingPrimary}
+                      title="Show this member's name as the family name in the directory"
+                    >
+                      <Users size={16} /> {isSettingPrimary ? 'Setting...' : 'Show in Directory'}
+                    </button>
+                    {!isSelectedMyOwn && (
+                      <button
+                        className={styles.privacyBtn}
+                        onClick={() => handlePrivacyChange(displayMember.contact_visibility === 'public' ? 'private' : 'public')}
+                        title="Toggle contact visibility in the directory"
+                      >
+                        {displayMember.contact_visibility === 'public' ? <ShieldCheck size={16} /> : <Eye size={16} />}
+                        {displayMember.contact_visibility === 'public' ? 'Make Private' : 'Make Public'}
+                      </button>
+                    )}
+                  </>
                 ) : (
-                  <label 
-                    style={{ 
-                      display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', 
-                      background: 'var(--color-bg-section-alt)', border: '1px solid var(--color-border)', 
-                      borderRadius: '6px', fontSize: '0.875rem', cursor: 'pointer', fontWeight: 500, color: 'var(--color-text-primary)'
-                    }}
-                    title="Show your profile in the community directory"
-                  >
-                    <input 
-                      type="checkbox" 
-                      checked={displayMember.contact_visibility === 'public'}
-                      onChange={(e) => handlePrivacyChange(e.target.checked ? 'public' : 'private')}
-                      style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: 'var(--color-primary)' }}
-                    />
-                    Show in Directory
-                  </label>
+                  <>
+                    <label 
+                      style={{ 
+                        display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', 
+                        background: 'var(--color-bg-section-alt)', border: '1px solid var(--color-border)', 
+                        borderRadius: '6px', fontSize: '0.875rem', cursor: 'pointer', fontWeight: 500, color: 'var(--color-text-primary)'
+                      }}
+                      title="Show this profile in the community directory"
+                    >
+                      <input 
+                        type="checkbox" 
+                        checked={displayMember.contact_visibility === 'public'}
+                        onChange={(e) => handlePrivacyChange(e.target.checked ? 'public' : 'private')}
+                        style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: 'var(--color-primary)' }}
+                      />
+                      Show in Directory
+                    </label>
+                    {familyMembers.length === 0 && (
+                      <button className={styles.privacyBtn} onClick={handleAddFamilyMember}>
+                        <UserPlus size={16} /> Add Family Member
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             )}
@@ -1010,8 +1038,8 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
           <h3 className={styles.visibilityTitle}>Member Directory Visibility ({displayMember.contact_visibility})</h3>
           <p className={styles.visibilityText}>
             {displayMember.contact_visibility === 'private' 
-              ? 'Your profile is private, meaning some details are hidden, but your contact number and email remain public for the community.'
-              : 'Your profile is fully public. All verified community members can view your details.'}
+              ? `${isSelectedMyOwn ? 'Your' : 'This'} profile is private, meaning some details are hidden, but contact information visibility is restricted.`
+              : `${isSelectedMyOwn ? 'Your' : 'This'} profile is fully public. All verified community members can view these details.`}
           </p>
         </div>
       </div>
@@ -1075,9 +1103,9 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
                         </div>
                       )}
                     </div>
-                    {isMyProfile && !isOwnRecord && (
+                    {canManageFamily && !isOwnRecord && (
                       <button
-                        title={`Remove ${fm.first_name || 'member'} from family`}
+                        title={`Remove ${fm.first_name || 'member'} from ${isMyProfile ? 'your' : 'this'} family`}
                         disabled={isRemoving}
                         onClick={(e) => { e.stopPropagation(); handleRemoveMember(fm); }}
                         style={{
@@ -1105,7 +1133,7 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
               })}
             </div>
 
-            {isMyProfile && (
+            {canManageFamily && (
               <button className={styles.addMemberBtn} onClick={handleAddFamilyMember}>
                 <UserPlus size={16} /> Add Family Member
               </button>
@@ -1123,7 +1151,10 @@ export default function ProfilePage({ memberId }: ProfilePageProps) {
       {isFamilyModalOpen && (
         <FamilyMemberModal 
           member={editingMember} 
-          isPrimary={editingMember?.id === member?.id}
+          isPrimary={editingMember?.id === primaryFamilyMember?.id}
+          targetFamilyId={member?.family_id}
+          targetMemberId={member?.id}
+          isOtherFamily={isCommitteeViewingOther}
           onClose={() => setIsFamilyModalOpen(false)}
           onSaved={handleFamilyMemberSaved}
         />

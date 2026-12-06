@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Lock, CheckCircle2, AlertTriangle, KeyRound } from 'lucide-react';
+import { X, Lock, CheckCircle2, AlertTriangle, KeyRound, Check } from 'lucide-react';
 import styles from './ChangePasswordModal.module.css';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
@@ -116,7 +116,7 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
                 />
                 {confirmPassword.length > 0 && (
                   <span className={`${styles.passwordHint} ${passwordsMatch ? styles.passwordMatch : styles.passwordMismatch}`}>
-                    {passwordsMatch ? '✓ Passwords match' : '✗ Passwords do not match'}
+                    {passwordsMatch ? <><Check size={14} strokeWidth={1.5} /> Passwords match</> : <><X size={14} strokeWidth={1.5} /> Passwords do not match</>}
                   </span>
                 )}
               </div>
@@ -138,7 +138,7 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
               <div className={`${styles.iconContainer} ${styles.iconContainerSuccess}`}>
                 <CheckCircle2 size={28} />
               </div>
-              <h3 className={styles.stepTitle}>Password Changed!</h3>
+              <h3 className={styles.stepTitle}>Password Changed</h3>
               <p className={styles.stepDescription}>
                 Your password has been updated successfully. You can now use your new password to log in.
               </p>

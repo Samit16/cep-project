@@ -5,17 +5,31 @@ import { X, Save, UserPlus } from 'lucide-react';
 import styles from './ProfileUpdateModal.module.css';
 import { ApiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
+import { useAuth } from '@/lib/auth-context';
 import { Member } from '@/types';
 
 interface FamilyMemberModalProps {
   member?: Member | null; // null = adding new, otherwise editing
   isPrimary?: boolean;
+  targetFamilyId?: string;
+  targetMemberId?: string;
+  isOtherFamily?: boolean;
   onClose: () => void;
   onSaved: (savedMember: Member) => void;
 }
 
-export default function FamilyMemberModal({ member, isPrimary = false, onClose, onSaved }: FamilyMemberModalProps) {
+export default function FamilyMemberModal({
+  member,
+  isPrimary = false,
+  targetFamilyId,
+  targetMemberId,
+  isOtherFamily = false,
+  onClose,
+  onSaved,
+}: FamilyMemberModalProps) {
   const isEditing = !!member;
+  const { role } = useAuth();
+  const isCommittee = role === 'admin' || role === 'committee';
   const [formData, setFormData] = useState({
     first_name: member?.first_name || '',
     middle_name: member?.middle_name || '',
@@ -133,7 +147,12 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
       } else {
         // Add new family member
         const query = forceCreate ? '?force=true' : '';
-        savedMember = await ApiClient.post<Member>(`/members/family${query}`, payload);
+        const addPayload = {
+          ...payload,
+          ...(targetFamilyId ? { target_family_id: targetFamilyId } : {}),
+          ...(targetMemberId ? { target_member_id: targetMemberId } : {}),
+        };
+        savedMember = await ApiClient.post<Member>(`/members/family${query}`, addPayload);
         
         // @ts-expect-error _pendingApproval added dynamically
         if (savedMember._pendingApproval) {
@@ -163,7 +182,7 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
     }
   };
 
-  const handleLinkMember = async (targetMemberId: string) => {
+  const handleLinkMember = async (linkedMemberId: string) => {
     setIsSubmitting(true);
     try {
       const payload = { ...formData };
@@ -175,10 +194,12 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
       
       const savedMember = await ApiClient.post<Member>('/members/family/link', {
         ...payload,
-        member_id: targetMemberId
+        member_id: linkedMemberId,
+        ...(targetFamilyId ? { target_family_id: targetFamilyId } : {}),
+        ...(targetMemberId ? { target_member_id: targetMemberId } : {}),
       });
       
-      toast('Member successfully linked to your family.', 'success');
+      toast(isOtherFamily ? 'Member successfully linked to this family.' : 'Member successfully linked to your family.', 'success');
       onSaved(savedMember);
       onClose();
     } catch (err: unknown) {
@@ -204,7 +225,9 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
             </button>
           </div>
           <div className={styles.infoAlert} style={{ background: '#eff6ff', borderColor: '#bfdbfe', color: '#1e3a8a', marginBottom: '20px' }}>
-            We couldn&apos;t find this member in the directory. Would you like to submit their details to the committee for approval to add a new member?
+            {isCommittee
+              ? 'We couldn\u2019t find this member in the directory. Would you like to create and add this new member directly?'
+              : 'We couldn\u2019t find this member in the directory. Would you like to submit their details to the committee for approval to add a new member?'}
           </div>
           
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
@@ -220,7 +243,7 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
               disabled={isSubmitting}
               style={{ background: 'var(--color-primary)', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: 500 }}
             >
-              {isSubmitting ? 'Submitting...' : 'Yes, Submit for Approval'}
+              {isSubmitting ? 'Submitting...' : isCommittee ? 'Yes, Add New Member' : 'Yes, Submit for Approval'}
             </button>
           </div>
         </div>
@@ -239,7 +262,7 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
             </button>
           </div>
           <div className={styles.infoAlert} style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e', marginBottom: '16px' }}>
-            We found {matchedMembers.length} member{matchedMembers.length > 1 ? 's' : ''} with a similar name. Do you want to link one of these existing profiles to your family, or ask the committee to add a brand new member?
+            We found {matchedMembers.length} member{matchedMembers.length > 1 ? 's' : ''} with a similar name. Do you want to link one of these existing profiles to {isOtherFamily ? 'this family' : 'your family'}, or {isCommittee ? 'add a brand new member' : 'ask the committee to add a brand new member'}?
           </div>
           
           <div style={{ maxHeight: '60vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
@@ -269,7 +292,7 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
               disabled={isSubmitting}
               style={{ background: 'transparent', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer' }}
             >
-              {isSubmitting ? 'Submitting...' : 'No, ask committee to add new member'}
+              {isSubmitting ? 'Submitting...' : isCommittee ? 'No, create and add new member' : 'No, ask committee to add new member'}
             </button>
           </div>
         </div>
@@ -296,7 +319,9 @@ export default function FamilyMemberModal({ member, isPrimary = false, onClose, 
           <p className={styles.alertText} style={{ color: '#1e40af' }}>
             {isEditing
               ? 'Update the details for this family member. Changes are saved directly.'
-              : 'Add a new member to your family. They will appear in your Family Dashboard.'}
+              : isOtherFamily
+                ? 'Add a new member to this family. They will appear in their Family Dashboard.'
+                : 'Add a new member to your family. They will appear in your Family Dashboard.'}
           </p>
         </div>
 

@@ -16,7 +16,19 @@ export async function POST(request: NextRequest) {
     }
 
     const { user } = authResult;
-    if (!user.member_id) {
+    const body = await request.json().catch(() => ({}));
+    const requestedMemberId = body?.memberId ? String(body.memberId) : null;
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+
+    let targetMemberId = user.member_id;
+    if (requestedMemberId && requestedMemberId !== user.member_id) {
+      if (!isCommittee) {
+        return NextResponse.json({ error: 'Forbidden: you can only update your own directory listing.' }, { status: 403 });
+      }
+      targetMemberId = requestedMemberId;
+    }
+
+    if (!targetMemberId) {
       return NextResponse.json({ error: 'No member profile linked.' }, { status: 400 });
     }
 
@@ -30,7 +42,7 @@ export async function POST(request: NextRequest) {
     const { data: memberData } = await supabaseAdmin
       .from('members')
       .select('id, first_name, middle_name, last_name, family_id')
-      .eq('id', user.member_id)
+      .eq('id', targetMemberId)
       .single();
 
     if (!memberData) {
@@ -60,7 +72,7 @@ export async function POST(request: NextRequest) {
       const { error: memberUpdateError } = await supabaseAdmin
         .from('members')
         .update({ family_id: familyId })
-        .eq('id', user.member_id);
+        .eq('id', targetMemberId);
 
       if (memberUpdateError) {
         console.error('Failed to assign family to member:', memberUpdateError);

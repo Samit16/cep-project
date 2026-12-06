@@ -53,22 +53,22 @@ export function MemberGrowthChart({ members }: { members: any[] }) {
   }, [members]);
 
   return (
-    <div style={{ height: 300, width: '100%', marginTop: '1rem' }}>
+    <div style={{ height: 300, width: '100%', marginTop: '16px' }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-          <defs>
-            <linearGradient id="colorMembers" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#8B1A1A" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="#8B1A1A" stopOpacity={0}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-          <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} dy={10} />
-          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+        <AreaChart data={data} margin={{ top: 12, right: 12, left: -16, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border-light)" />
+          <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-text-muted)' }} dy={8} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-text-muted)' }} />
           <Tooltip 
-            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}
+            contentStyle={{
+              borderRadius: '8px',
+              border: '1px solid var(--color-border)',
+              backgroundColor: 'var(--color-bg-card)',
+              color: 'var(--color-text-primary)',
+              boxShadow: 'var(--shadow-md)',
+            }}
           />
-          <Area type="monotone" dataKey="members" stroke="#8B1A1A" strokeWidth={3} fillOpacity={1} fill="url(#colorMembers)" />
+          <Area type="monotone" dataKey="members" stroke="var(--color-primary)" strokeWidth={2} fill="var(--color-primary)" fillOpacity={0.1} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -91,20 +91,28 @@ export function OverviewRingChart({ active, pending }: { active: number, pending
             cy="50%"
             innerRadius={60}
             outerRadius={80}
-            paddingAngle={5}
+            paddingAngle={4}
             dataKey="value"
             stroke="none"
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={index === 0 ? '#16a34a' : '#f1f5f9'} />
+              <Cell key={`cell-${index}`} fill={index === 0 ? 'var(--color-status-verified)' : 'var(--color-bg-section-alt)'} />
             ))}
           </Pie>
-          <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+          <Tooltip
+            contentStyle={{
+              borderRadius: '8px',
+              border: '1px solid var(--color-border)',
+              backgroundColor: 'var(--color-bg-card)',
+              color: 'var(--color-text-primary)',
+              boxShadow: 'var(--shadow-md)',
+            }}
+          />
         </PieChart>
       </ResponsiveContainer>
       <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>{Math.round((active / (active + pending || 1)) * 100)}%</div>
-        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Verified</div>
+        <div style={{ fontSize: '1.5rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-primary)' }}>{Math.round((active / (active + pending || 1)) * 100)}%</div>
+        <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Verified</div>
       </div>
     </div>
   );

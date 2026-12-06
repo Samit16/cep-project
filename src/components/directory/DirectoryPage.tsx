@@ -8,6 +8,7 @@ import styles from './DirectoryPage.module.css';
 import { OverlayBadge } from '@/components/ui/Badge/Badge';
 import EmptyState from '@/components/ui/EmptyState/EmptyState';
 import { ApiClient } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
 import { DirectorySkeleton } from '@/components/ui/Skeleton/Skeleton';
 import { useGsapHeroEntrance } from '@/hooks/useGsapAnimations';
@@ -77,6 +78,8 @@ export default function DirectoryPage() {
     }));
   };
 
+  const { role } = useAuth();
+  const isCommittee = role === 'admin' || role === 'committee';
   const { toast } = useToast();
   const itemsPerPage = 12;
 
@@ -223,7 +226,7 @@ export default function DirectoryPage() {
           <Search size={18} className={styles.searchIcon} />
           <input 
             type="text" 
-            placeholder="Search by name or keyword..." 
+            placeholder="Search by name or keyword" 
             value={searchQuery}
             onChange={handleSearchChange}
           />
@@ -274,7 +277,7 @@ export default function DirectoryPage() {
                     {member.current_place || 'Unknown'}
                   </p>
                   <Link href={`/directory/${member.id}`} className={styles.viewProfileBtn} onClick={(e) => e.stopPropagation()}>
-                    View Basic Profile
+                    {isCommittee ? 'View / Edit Profile' : 'View Basic Profile'}
                   </Link>
                 </div>
               </div>
@@ -310,7 +313,7 @@ export default function DirectoryPage() {
                              <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', margin: 0 }}>{m.relation || 'Member'}</p>
                            </div>
                            <Link href={`/directory/${m.id}`} style={{ fontSize: '0.8rem', color: 'var(--color-primary)', textDecoration: 'none' }}>
-                             View
+                             {isCommittee ? 'View / Edit' : 'View'}
                            </Link>
                         </div>
                       ))}

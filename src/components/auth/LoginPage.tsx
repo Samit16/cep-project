@@ -31,24 +31,24 @@ const FormInput = ({
   
   // Dynamic border color based on validation state
   let borderColor = 'var(--color-border)';
-  if (focused) borderColor = 'var(--color-primary)';
-  else if (hasInteracted && isValid) borderColor = '#16a34a'; // Green success state
-  else if (hasInteracted && !isValid) borderColor = '#dc2626'; // Red error state
+  if (focused) borderColor = 'var(--color-focus-outline)';
+  else if (hasInteracted && isValid) borderColor = 'var(--color-status-verified)';
+  else if (hasInteracted && !isValid) borderColor = 'var(--color-status-danger)';
 
   return (
-    <div className={styles.formGroup} style={{ position: 'relative', marginBottom: '1.5rem' }}>
+    <div className={styles.formGroup} style={{ position: 'relative', marginBottom: '24px' }}>
       <div style={{
         position: 'absolute',
-        top: focused || value ? '-10px' : '14px',
-        left: '38px',
+        top: focused || value ? '-8px' : '12px',
+        left: '40px',
         background: 'var(--color-bg-card)',
         padding: '0 4px',
         fontSize: focused || value ? '0.75rem' : '0.9375rem',
-        color: focused ? 'var(--color-primary)' : 'var(--color-text-muted)',
-        transition: 'all 0.2s',
+        color: focused ? 'var(--color-focus-outline)' : 'var(--color-text-muted)',
+        transition: 'top 160ms cubic-bezier(0.22, 1, 0.36, 1), font-size 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1)',
         pointerEvents: 'none',
         zIndex: 2,
-        fontWeight: focused || value ? 600 : 400
+        fontWeight: focused || value ? 500 : 400
       }}>
         {label}
       </div>
@@ -56,11 +56,11 @@ const FormInput = ({
         className={styles.inputWrapper} 
         style={{ 
           borderColor, 
-          boxShadow: focused ? '0 0 0 3px rgba(139,26,26,0.1)' : 'none',
-          background: hasInteracted && isValid && !focused ? '#f0fdf4' : 'var(--color-bg-input)'
+          boxShadow: focused ? '0 0 0 3px var(--color-focus-ring)' : 'none',
+          background: hasInteracted && isValid && !focused ? 'var(--color-status-verified-bg)' : 'var(--color-bg-input)'
         }}
       >
-        <Icon size={18} className={styles.inputIcon} style={{ color: focused ? 'var(--color-primary)' : 'var(--color-text-muted)' }} />
+        <Icon size={18} className={styles.inputIcon} style={{ color: focused ? 'var(--color-focus-outline)' : 'var(--color-text-muted)' }} />
         <input
           type={type}
           className={styles.inputField}
@@ -83,8 +83,8 @@ const FormInput = ({
         )}
       </div>
       {hasInteracted && !isValid && !focused && (
-        <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '4px', position: 'absolute' }}>
-          {label} is too short.
+        <div style={{ color: 'var(--color-status-danger)', fontSize: '0.75rem', marginTop: '4px', position: 'absolute' }}>
+          {label} is too short
         </div>
       )}
     </div>
@@ -166,7 +166,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await signInWithEmail(username, password, 'member');
-      toast('Login Successful!', 'success');
+      toast('Signed in successfully', 'success');
       const nextUrl = searchParams.get('next');
       if (nextUrl && nextUrl.startsWith('/')) {
         router.replace(nextUrl);
@@ -225,18 +225,18 @@ export default function LoginPage() {
               style={{ height: '64px', width: 'auto', margin: '0 auto', objectFit: 'contain' }}
             />
           </div>
-          <div style={{ display: 'flex', background: 'var(--color-bg-input)', borderRadius: '12px', padding: '4px', marginBottom: '1.5rem', position: 'relative', zIndex: 1 }} className="gsap-login-anim">
+          <div style={{ display: 'flex', background: 'var(--color-bg-section-alt)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '4px', marginBottom: '24px', position: 'relative', zIndex: 1 }} className="gsap-login-anim">
             <button
               type="button"
               onClick={() => { setActiveTab('member'); setLoginError(null); window.history.replaceState(null, '', '/login?tab=member'); }}
-              style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: activeTab === 'member' ? 'var(--color-bg-card)' : 'transparent', color: activeTab === 'member' ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: activeTab === 'member' ? 600 : 400, cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', boxShadow: activeTab === 'member' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none' }}
+              style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: 'none', background: activeTab === 'member' ? 'var(--color-bg-card)' : 'transparent', color: activeTab === 'member' ? 'var(--color-text-primary)' : 'var(--color-text-muted)', fontWeight: activeTab === 'member' ? 500 : 400, cursor: 'pointer', transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: activeTab === 'member' ? 'var(--shadow-xs)' : 'none' }}
             >
               Member
             </button>
             <button
               type="button"
               onClick={() => { setActiveTab('committee'); setLoginError(null); window.history.replaceState(null, '', '/login?tab=committee'); }}
-              style={{ flex: 1, padding: '10px', borderRadius: '8px', border: 'none', background: activeTab === 'committee' ? 'var(--color-bg-card)' : 'transparent', color: activeTab === 'committee' ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: activeTab === 'committee' ? 600 : 400, cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', boxShadow: activeTab === 'committee' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none' }}
+              style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: 'none', background: activeTab === 'committee' ? 'var(--color-bg-card)' : 'transparent', color: activeTab === 'committee' ? 'var(--color-text-primary)' : 'var(--color-text-muted)', fontWeight: activeTab === 'committee' ? 500 : 400, cursor: 'pointer', transition: 'background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)', boxShadow: activeTab === 'committee' ? 'var(--shadow-xs)' : 'none' }}
             >
               Committee
             </button>
@@ -245,11 +245,11 @@ export default function LoginPage() {
           <h1 className={`${styles.welcomeTitle} gsap-login-anim`}>
             {activeTab === 'committee' ? 'Committee Login' : 'Member Login'}
           </h1>
-          <p className={`${styles.welcomeSubtitle} gsap-login-anim`}>Welcome back! Sign in to connect with the community.</p>
+          <p className={`${styles.welcomeSubtitle} gsap-login-anim`}>Sign in to access your KVO Nagpur account.</p>
 
           <div className={`${styles.loginCard} gsap-login-anim`}>
             {loginError && (
-              <div style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px', border: '1px solid #fca5a5' }}>
+              <div style={{ backgroundColor: 'var(--color-status-danger-bg)', color: 'var(--color-status-danger)', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '14px', border: '1px solid var(--color-status-danger)' }}>
                 {loginError}
               </div>
             )}
@@ -296,9 +296,9 @@ export default function LoginPage() {
                 onClick={activeTab === 'member' ? handleMemberLogin : handleAdminLogin}
                 className={styles.submitBtn}
                 disabled={isLoading || !isUsernameValid || !isPasswordValid}
-                style={{ opacity: (!isUsernameValid || !isPasswordValid) ? 0.6 : 1, transition: 'all 0.2s' }}
+                style={{ opacity: (!isUsernameValid || !isPasswordValid) ? 0.6 : 1 }}
               >
-                {isLoading ? 'Verifying...' : 'Sign In'}
+                {isLoading ? 'Verifying' : 'Sign In'}
               </button>
 
               <div className={styles.divider}>or</div>
@@ -308,10 +308,9 @@ export default function LoginPage() {
                 className={styles.googleBtn}
                 onClick={handleGoogleSignIn}
                 disabled={isGoogleLoading || isLoading}
-                style={{ borderRadius: '8px', padding: '12px', background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: '8px', cursor: 'pointer', transition: 'all 0.2s' }}
               >
                 <GoogleIcon />
-                {isGoogleLoading ? 'Redirecting...' : 'Sign in with Google'}
+                {isGoogleLoading ? 'Redirecting' : 'Sign in with Google'}
               </button>
             </div>
 

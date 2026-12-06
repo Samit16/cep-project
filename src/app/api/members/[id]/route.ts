@@ -26,8 +26,9 @@ export async function GET(
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
     const isOwner = user.family_id === member.family_id && user.family_id != null;
-    const visible = member.contact_visibility === 'public' || isOwner;
+    const visible = member.contact_visibility === 'public' || isOwner || isCommittee;
 
     const firstName = member.first_name || '';
     const middleName = member.middle_name || '';
@@ -37,8 +38,9 @@ export async function GET(
       ...member,
       name: `${firstName} ${middleName} ${lastName}`.replace(/\s+/g, ' ').trim() || 'Unknown Member',
       contact_numbers: visible ? (member.contact_numbers || []) : [],
-      email: visible ? member.email : '',
+      email: visible ? (member.email?.includes('@kvonagpur.com') ? '' : (member.email || '')) : '',
       contact_no: visible ? member.contact_no : '',
+      whatsapp: visible ? (member.whatsapp || '') : '',
     };
 
     return NextResponse.json(response);

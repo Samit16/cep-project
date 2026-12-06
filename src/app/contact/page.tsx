@@ -108,7 +108,7 @@ export default function ContactPage() {
               <a href="mailto:shahsoftwareservices26@gmail.com" className={styles.cardValue}>
                 shahsoftwareservices26@gmail.com
               </a>
-              <a href="tel:9975049889" className={styles.cardValue} style={{ marginTop: '6px' }}>
+              <a href="tel:9975049889" className={styles.cardValue} style={{ marginTop: '8px' }}>
                 +91 9975049889
               </a>
             </div>

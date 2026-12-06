@@ -46,10 +46,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to fetch family members' }, { status: 500 });
     }
 
-    const isOwnFamily = familyId === user.family_id;
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+    const isOwnFamily = !!user.family_id && familyId === user.family_id;
 
     const result = (members || []).map((m: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) => {
-      const isPublic = m.contact_visibility === 'public' || isOwnFamily;
+      const isPublic = m.contact_visibility === 'public' || isOwnFamily || isCommittee;
       return {
         ...m,
         name: `${m.first_name || ''} ${m.middle_name || ''} ${m.last_name || ''}`.replace(/\s+/g, ' ').trim(),
@@ -241,7 +242,7 @@ function determineChainedRelation(
 }
 
 
-// POST /api/members/family — add a new member to the logged-in user's family
+// POST /api/members/family — add a new member to the logged-in user's family (or another family if committee/admin)
 export async function POST(request: NextRequest) {
   try {
     const authResult = await authenticateSupabase(request);
@@ -250,18 +251,74 @@ export async function POST(request: NextRequest) {
     }
 
     const { user } = authResult;
-    if (!user.family_id) {
-      return NextResponse.json({ error: 'You are not linked to a family yet.' }, { status: 400 });
-    }
-
     const body = await request.json().catch(() => null);
     if (!body || !body.first_name) {
       return NextResponse.json({ error: 'first_name is required.' }, { status: 400 });
     }
 
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+    const requestedFamilyId = body.target_family_id ? String(body.target_family_id) : null;
+    const requestedMemberId = body.target_member_id ? String(body.target_member_id) : null;
+
+    const supabase = createServerSupabase();
+    let targetFamilyId = user.family_id;
+
+    if (requestedFamilyId && requestedFamilyId !== user.family_id) {
+      if (!isCommittee) {
+        return NextResponse.json({ error: 'Forbidden: you can only add members to your own family.' }, { status: 403 });
+      }
+      targetFamilyId = requestedFamilyId;
+    } else if (requestedMemberId && requestedMemberId !== user.member_id) {
+      if (!isCommittee) {
+        return NextResponse.json({ error: 'Forbidden: you can only add members to your own family.' }, { status: 403 });
+      }
+      const { data: anchorMember, error: anchorErr } = await supabase
+        .from('members')
+        .select('id, family_id, first_name, middle_name, last_name')
+        .eq('id', requestedMemberId)
+        .single();
+
+      if (anchorErr || !anchorMember) {
+        return NextResponse.json({ error: 'Target member not found.' }, { status: 404 });
+      }
+
+      if (anchorMember.family_id) {
+        targetFamilyId = anchorMember.family_id;
+      } else {
+        // Solo member without a family_id yet — create a family record for them first
+        const fullName = `${anchorMember.first_name || ''} ${anchorMember.middle_name || ''} ${anchorMember.last_name || ''}`.replace(/\s+/g, ' ').trim();
+        const { data: newFamily, error: famErr } = await supabase
+          .from('families')
+          .insert({ name: `${fullName || 'Unknown'} Family` })
+          .select('id')
+          .single();
+
+        if (famErr || !newFamily) {
+          console.error('Failed to create family for target member:', famErr);
+          return NextResponse.json({ error: 'Failed to create family for target member.' }, { status: 500 });
+        }
+
+        const { error: linkErr } = await supabase
+          .from('members')
+          .update({ family_id: newFamily.id })
+          .eq('id', anchorMember.id);
+
+        if (linkErr) {
+          console.error('Failed to link target member to family:', linkErr);
+          return NextResponse.json({ error: 'Failed to assign family to target member.' }, { status: 500 });
+        }
+
+        targetFamilyId = newFamily.id;
+      }
+    }
+
+    if (!targetFamilyId) {
+      return NextResponse.json({ error: 'Target member is not linked to a family yet.' }, { status: 400 });
+    }
+
     const allowedFields = ['first_name', 'middle_name', 'last_name', 'occupation', 'marital_status', 'current_place', 'kutch_town', 'nukh', 'birthplace', 'email', 'contact_numbers', 'contact_visibility', 'relation', 'gender'];
     const insertData: Record<string, unknown> = {
-      family_id: user.family_id,
+      family_id: targetFamilyId,
       active: true,
       contact_visibility: 'private',
     };
@@ -278,9 +335,6 @@ export async function POST(request: NextRequest) {
     }
 
     const sanitizedData = sanitizeObject(insertData);
-    const supabase = createServerSupabase();
-
-    const isCommittee = user.role === 'admin' || user.role === 'committee';
     const forceCreate = request.nextUrl.searchParams.get('force') === 'true';
 
     // 1. Check for duplicates if NOT forcing creation
@@ -310,8 +364,8 @@ export async function POST(request: NextRequest) {
       // Deduplicate matches
       const uniqueMatches = new Map();
       matchedMembers.forEach(m => {
-        // Exclude members already in this family!
-        if (m.family_id !== user.family_id) {
+        // Exclude members already in this target family!
+        if (m.family_id !== targetFamilyId) {
           if (!uniqueMatches.has(m.id)) uniqueMatches.set(m.id, m);
         }
       });

@@ -3,29 +3,28 @@
   align-items: center;
   justify-content: space-between;
   height: var(--navbar-height);
-  padding: 0 var(--space-10);
-  background-color: var(--glass-bg);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  padding: 0 var(--space-8);
+  background-color: var(--color-navbar-bg);
+  border-bottom: 1px solid var(--color-border-light);
   position: sticky;
   top: 0;
   z-index: 100;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition:
-    background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color var(--theme-transition),
+    border-color var(--theme-transition);
 }
 
 .logo {
   display: flex;
   align-items: center;
   text-decoration: none;
+  border-radius: var(--radius-sm);
 }
 
 .logoImage {
-  height: 42px;
+  height: 40px;
   width: auto;
   object-fit: contain;
   transition: opacity var(--transition-fast);
@@ -90,7 +89,7 @@
 .navActions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .searchBar {
@@ -100,7 +99,7 @@
   background-color: var(--color-bg-section-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 6px 12px;
+  padding: var(--space-2) var(--space-3);
   margin-right: var(--space-4);
 }
 
@@ -124,18 +123,19 @@
 
 .dashboardBtn {
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
   text-decoration: none;
-  padding: 8px 16px;
-  border: 1px solid var(--color-primary-light);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  background-color: var(--color-bg-card);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .dashboardBtn:hover {
-  background-color: var(--color-primary-lightest);
-  border-color: var(--color-primary);
+  background-color: var(--color-bg-section-alt);
+  border-color: var(--color-border-input);
 }
 
 .dashboardBtnActive {
@@ -152,32 +152,32 @@
 
 .memberLoginBtn {
   font-size: 0.8125rem;
-  padding: 8px 16px;
-  border: 1.5px solid var(--color-primary);
-  color: var(--color-primary);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   background: transparent;
   border-radius: var(--radius-md);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .memberLoginBtn:hover {
-  background-color: var(--color-primary-lightest);
+  background-color: var(--color-bg-section-alt);
 }
 
 .joinBtn {
   font-size: 0.8125rem;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   background-color: var(--color-primary);
   color: #fff;
   border: none;
   border-radius: var(--radius-md);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
 .joinBtn:hover {
@@ -187,14 +187,14 @@
 .profileLink {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-size: 0.8125rem;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   color: var(--color-text-primary);
   text-decoration: none;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .profileLink:hover {
@@ -217,30 +217,30 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--color-text-primary);
-  padding: 8px;
-  border-radius: 50%;
+  color: var(--color-text-secondary);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   position: relative;
 }
 
 .notificationBtn:hover {
   background-color: var(--color-bg-section-alt);
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 
 .notificationBadge {
   position: absolute;
-  top: 6px;
+  top: 4px;
   right: 8px;
   width: 8px;
   height: 8px;
-  background-color: #ef4444;
+  background-color: var(--color-status-danger);
   border-radius: 50%;
-  border: 2px solid var(--color-bg-warm);
+  border: 2px solid var(--color-bg-page);
 }
 
 .notificationDropdown {
@@ -376,7 +376,7 @@
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: max-height var(--transition-slow), opacity var(--transition-base), padding var(--transition-base);
   box-shadow: var(--glass-shadow);
 }
 

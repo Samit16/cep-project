@@ -13,6 +13,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const { id } = await params;
+    const { user } = authResult;
+    const isCommittee = user.role === 'admin' || user.role === 'committee';
+
+    if (!isCommittee && (!user.family_id || user.family_id !== id)) {
+      return NextResponse.json({ error: 'You can only update your own family listing.' }, { status: 403 });
+    }
 
     const { memberName } = await request.json();
     if (!memberName) {
