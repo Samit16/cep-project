@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { User, Lock, Shield, Landmark, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast/ToastProvider';
 
@@ -125,7 +126,7 @@ export default function LoginPage() {
       setActiveTab(tabParam);
     }
 
-    if (!authLoading && token) {
+    if (!authLoading && token && role) {
       const nextUrl = searchParams.get('next');
       if (nextUrl && nextUrl.startsWith('/')) {
         router.replace(nextUrl);
@@ -218,10 +219,12 @@ export default function LoginPage() {
         <div ref={formRef} className={styles.formContainer}>
           {/* Logo Branding */}
           <div className={`gsap-login-anim`} style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo.png"
+            <Image
+              src="/images/logo.webp"
               alt="KVO Nagpur"
+              width={192}
+              height={155}
+              priority
               style={{ height: '64px', width: 'auto', margin: '0 auto', objectFit: 'contain' }}
             />
           </div>
@@ -339,8 +342,7 @@ export default function LoginPage() {
 
       {/* Visual Identity Side */}
       <div className={styles.imageSide}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/history.png" alt="KVO Nagpur Heritage" className={styles.heritageImage} />
+        <Image src="/images/history.webp" alt="KVO Nagpur Heritage" className={styles.heritageImage} fill sizes="(min-width: 900px) 55vw, 100vw" />
         <div className={styles.imageOverlay}>
           <h2>A Century of Unity</h2>
           <p>Over 100 years of empowering our community globally.</p>

@@ -9,7 +9,7 @@ export const mockEvents: Event[] = [
     location: 'Grand Ballroom, Samaj Center',
     address: 'Grand Ballroom, Samaj Center, Dadar',
     description: 'An evening of culture, tradition, and connecting with the community. Join us for performances, dinner, and heritage celebrations.',
-    imageUrl: '/images/events/event1.jpg',
+    imageUrl: '/images/events/event1.webp',
     importantNotes: 'Dress code: Traditional attire recommended',
     committeeContacts: [
       { name: 'Rajesh Kothari', phone: '+91 98200 12345' },
@@ -24,7 +24,7 @@ export const mockEvents: Event[] = [
     location: 'Convention Hall, Mumbai',
     address: 'Convention Hall, Andheri East, Mumbai',
     description: 'Annual meeting to discuss community progress, finances, and upcoming initiatives.',
-    imageUrl: '/images/events/event2.png',
+    imageUrl: '/images/events/event2.webp',
     committeeContacts: [
       { name: 'Viren Shah', phone: '+91 99887 76655' },
     ],

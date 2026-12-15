@@ -15,17 +15,18 @@ export async function GET(request: NextRequest) {
     }
 
     const searchParams = request.nextUrl.searchParams;
-    const { skip, take } = getPagination(searchParams);
+    const { skip, take } = getPagination(searchParams, { defaultLimit: 50, maxLimit: 100 });
     const name = searchParams.get('name') || searchParams.get('search');
+    const filter = searchParams.get('filter') || 'all';
 
     const supabase = createServerSupabase();
 
     let query = supabase
       .from('members')
-      .select('id, first_name, middle_name, last_name, email, occupation, current_place, active, profile_complete, created_at, updated_at, contact_numbers, family_id, profiles(role)')
+      .select('id, first_name, middle_name, last_name, email, occupation, current_place, active, profile_complete, email_verified, created_at, updated_at, contact_numbers, family_id, profiles(role)')
+      .eq('active', true)
       .order('first_name', { ascending: true })
-      .order('last_name', { ascending: true })
-      .range(skip, skip + take - 1);
+      .order('last_name', { ascending: true });
 
     if (name) {
       const q = name.trim().replace(/[%_(),.]/g, '');
@@ -34,9 +35,9 @@ export async function GET(request: NextRequest) {
         if (parts.length > 1) {
           const f = parts[0];
           const l = parts.slice(1).join(' ');
-          query = query.or(`and(first_name.ilike.%${f}%,last_name.ilike.%${l}%),middle_name.ilike.%${q}%`);
+          query = query.or(`and(first_name.ilike.%${f}%,last_name.ilike.%${l}%),middle_name.ilike.%${q}%,email.ilike.%${q}%`);
         } else {
-          query = query.or(`first_name.ilike.%${q}%,middle_name.ilike.%${q}%,last_name.ilike.%${q}%`);
+          query = query.or(`first_name.ilike.%${q}%,middle_name.ilike.%${q}%,last_name.ilike.%${q}%,email.ilike.%${q}%`);
         }
       }
     }
@@ -52,12 +53,44 @@ export async function GET(request: NextRequest) {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const result = (members || []).map((m: any) => {
+    const isUpdated = (m: any) => {
+      if (m.profile_complete) return true;
+      if (m.email_verified) return true;
+      if (m.updated_at && m.created_at) {
+        const updatedTime = new Date(m.updated_at).getTime();
+        const createdTime = new Date(m.created_at).getTime();
+        if (updatedTime - createdTime > 1000) return true;
+      }
+      return false;
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const getRole = (m: any) => {
+      const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
+      return profile?.role || 'member';
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let filtered = (members || []) as any[];
+    if (filter === 'updated') {
+      filtered = filtered.filter(isUpdated);
+    } else if (filter === 'not_updated') {
+      filtered = filtered.filter((m) => !isUpdated(m));
+    } else if (filter === 'member') {
+      filtered = filtered.filter((m) => getRole(m) === 'member');
+    } else if (filter === 'committee') {
+      filtered = filtered.filter((m) => getRole(m) === 'committee' || getRole(m) === 'admin');
+    }
+
+    const count = filtered.length;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const result = filtered.slice(skip, skip + take).map((m: any) => {
       const firstName = m.first_name || '';
       const middleName = m.middle_name || '';
       const lastName = m.last_name || '';
       const fullName = `${firstName} ${middleName} ${lastName}`.replace(/\s+/g, ' ').trim();
-      const role = m.profiles && m.profiles.length > 0 ? m.profiles[0].role : 'member';
+      const role = getRole(m);
       const memberData = { ...m };
       delete memberData.profiles;
       return {
@@ -67,7 +100,7 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    return NextResponse.json(result);
+    return NextResponse.json({ count, members: result });
 
   } catch (error: unknown) {
     console.error('Error in GET /api/admin/members:', error);

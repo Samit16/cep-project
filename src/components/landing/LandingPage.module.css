@@ -161,6 +161,7 @@
 }
 
 .historyImage {
+  position: relative;
   flex: 0 0 400px;
   height: 360px;
   border-radius: var(--radius-lg);

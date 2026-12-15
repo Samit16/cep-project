@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
 import { MapPin, Clock, Info, Phone } from 'lucide-react';
@@ -51,8 +52,7 @@ export default function EventsPage() {
             {mockEvents.map((event) => (
               <div key={event.id} className={styles.eventCard}>
                 <div className={styles.eventImage}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={event.imageUrl || `/images/events/event${event.id}.png`} alt={event.title} />
+                  <Image src={event.imageUrl || `/images/events/event${event.id}.webp`} alt={event.title} fill sizes="(max-width: 768px) 100vw, 400px" />
                   <div className={styles.eventDateBadge}>
                     <span className={styles.day}>{new Date(event.date).getDate()}</span>
                     <span className={styles.month}>{new Date(event.date).toLocaleString('default', { month: 'short' })}</span>

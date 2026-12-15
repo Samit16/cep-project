@@ -119,7 +119,10 @@ const FloatingLabelInput = ({ label, type = 'text', value, onChange, placeholder
 };
 
 export default function AdminDashboard() {
-  const [members, setMembers] = useState<MemberAdmin[]>([]);
+  const [membersPage, setMembersPage] = useState<MemberAdmin[]>([]);
+  const [memberCount, setMemberCount] = useState<number>(0);
+  const [memberPage, setMemberPage] = useState<number>(1);
+  const [memberPerPage, setMemberPerPage] = useState<number>(50);
   const [totalMemberCount, setTotalMemberCount] = useState<number>(0);
   const [pendingMembers, setPendingMembers] = useState<PendingMember[]>([]);
   const [approvingId, setApprovingId] = useState<string | null>(null);
@@ -190,19 +193,49 @@ export default function AdminDashboard() {
     try {
       const data = await ApiClient.get<{
         totalMemberCount: number;
-        members: MemberAdmin[];
         events: EventItem[];
         pendingMembers: PendingMember[];
-      }>('/admin/dashboard', { search: debouncedSearch });
+      }>('/admin/dashboard');
 
       setTotalMemberCount(data.totalMemberCount);
-      setMembers(data.members || []);
       setEvents(data.events || []);
       setPendingMembers(data.pendingMembers || []);
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to load dashboard data', 'error');
     }
-  }, [debouncedSearch, toast]);
+  }, [toast]);
+
+  // Fetch one page of members for the table (server-side pagination)
+  const memberRequestRef = useRef(0);
+  const refreshMemberPage = useCallback(async () => {
+    const requestId = ++memberRequestRef.current;
+    try {
+      const params: Record<string, string | number> = {
+        page: memberPage,
+        limit: memberPerPage,
+        filter: filterOption,
+      };
+      if (debouncedSearch) params.search = debouncedSearch;
+
+      const data = await ApiClient.get<{ count: number; members: MemberAdmin[] }>('/admin/members', params);
+      // Ignore responses from older requests so slow replies do not overwrite newer results
+      if (requestId !== memberRequestRef.current) return;
+      setMemberCount(data.count || 0);
+      setMembersPage(data.members || []);
+    } catch (err: unknown) {
+      if (requestId !== memberRequestRef.current) return;
+      toast((err as Error).message || 'Failed to load members', 'error');
+    }
+  }, [memberPage, memberPerPage, filterOption, debouncedSearch, toast]);
+
+  useEffect(() => {
+    refreshMemberPage();
+  }, [refreshMemberPage]);
+
+  // Go back to the first page when search, filter or page size changes
+  useEffect(() => {
+    setMemberPage(1);
+  }, [debouncedSearch, filterOption, memberPerPage]);
 
   useEffect(() => {
     loadDashboardData(true);
@@ -273,6 +306,7 @@ export default function AdminDashboard() {
       // Re-fetch members and count
 
       await loadDashboardData(true);
+      await refreshMemberPage();
     } catch (err: unknown) {
       toast((err as Error).message || `Failed to ${editingMember ? 'update' : 'create'} member`, 'error');
     }
@@ -284,10 +318,8 @@ export default function AdminDashboard() {
       await ApiClient.put(`/admin/members/${memberId}`, { role: newRole });
       toast(`Role updated to ${newRole}`, 'success');
       setOpenMenuId(null);
-      
-      // Update local state for immediate feedback
-      setMembers(members.map(m => m.id === memberId ? { ...m, role: newRole } : m));
       await loadDashboardData(true);
+      await refreshMemberPage();
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to update role', 'error');
     }
@@ -301,8 +333,8 @@ export default function AdminDashboard() {
       await ApiClient.delete(`/admin/members/${memberId}`);
       toast('Member deleted successfully', 'success');
       setOpenMenuId(null);
-      setMembers(prev => prev.filter(m => m.id !== memberId));
       await loadDashboardData(true);
+      await refreshMemberPage();
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to delete member', 'error');
     }
@@ -361,6 +393,7 @@ export default function AdminDashboard() {
       toast(`${memberName} has been approved and added to the directory.`, 'success');
       setPendingMembers(prev => prev.filter(m => m.id !== memberId));
       await loadDashboardData(true);
+      await refreshMemberPage();
     } catch (err: unknown) {
       toast((err as Error).message || 'Failed to approve member', 'error');
     } finally {
@@ -405,47 +438,31 @@ export default function AdminDashboard() {
     return false;
   }, []);
 
-  // Client-side filter (moved before early return to satisfy rules-of-hooks)
-  const tableMembers = useMemo(() => {
-    let result = members;
-
-    if (filterOption === 'updated') {
-      result = result.filter(m => checkIsProfileUpdated(m));
-    } else if (filterOption === 'not_updated') {
-      result = result.filter(m => !checkIsProfileUpdated(m));
-    } else if (filterOption === 'member') {
-      result = result.filter(m => m.role === 'member' || !m.role);
-    } else if (filterOption === 'committee') {
-      result = result.filter(m => m.role === 'committee' || m.role === 'admin');
-    }
-
-    if (debouncedSearch) {
-      const q = debouncedSearch.toLowerCase();
-      result = result.filter(m => m.name?.toLowerCase().includes(q) || m.email?.toLowerCase().includes(q));
-    }
-    return result;
-  }, [members, debouncedSearch, filterOption, checkIsProfileUpdated]);
   const formedFamiliesCount = useMemo(() => {
-    const counts = members.reduce((acc, m) => {
+    const counts = membersPage.reduce((acc, m) => {
       if (m.family_id) {
         acc[m.family_id] = (acc[m.family_id] || 0) + 1;
       }
       return acc;
     }, {} as Record<string, number>);
     return Object.values(counts).filter(count => count > 1).length;
-  }, [members]);
+  }, [membersPage]);
 
   const completedCount = useMemo(() => {
-    return members.filter(checkIsProfileUpdated).length;
-  }, [members, checkIsProfileUpdated]);
+    return membersPage.filter(checkIsProfileUpdated).length;
+  }, [membersPage, checkIsProfileUpdated]);
 
   const pendingCount = useMemo(() => {
-    return members.length - completedCount;
-  }, [members, completedCount]);
+    return membersPage.length - completedCount;
+  }, [membersPage, completedCount]);
 
   const profileCompletionRate = useMemo(() => {
-    return members.length > 0 ? Math.round((completedCount / members.length) * 100) : 0;
-  }, [members, completedCount]);
+    return membersPage.length > 0 ? Math.round((completedCount / membersPage.length) * 100) : 0;
+  }, [membersPage, completedCount]);
+
+  const totalPages = Math.max(1, Math.ceil(memberCount / memberPerPage));
+  const pageStart = memberCount === 0 ? 0 : (memberPage - 1) * memberPerPage + 1;
+  const pageEnd = Math.min(memberPage * memberPerPage, memberCount);
 
   useGSAP(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -494,7 +511,7 @@ export default function AdminDashboard() {
           >
             <Users size={16} className={styles.tabIcon} />
             <span>Members Directory</span>
-            <span className={styles.tabCount}>{totalMemberCount || members.length}</span>
+            <span className={styles.tabCount}>{totalMemberCount || memberCount}</span>
           </button>
           <button 
             className={`${styles.tabButton} ${activeTab === 'events' ? styles.tabButtonActive : ''}`}
@@ -532,7 +549,7 @@ export default function AdminDashboard() {
                 Directory
               </span>
             </div>
-            <div className={styles.statValue}>{totalMemberCount || members.length}</div>
+            <div className={styles.statValue}>{totalMemberCount || memberCount}</div>
             <div className={styles.statLabel}>Total Members Recorded</div>
           </div>
 
@@ -542,11 +559,11 @@ export default function AdminDashboard() {
                 <ShieldCheck size={18} strokeWidth={1.5} color="var(--color-text-secondary)" />
               </div>
               <span className={styles.statTrend}>
-                {members.length > 0 ? Math.round((members.filter(m => m.active).length / members.length) * 100) : 0}% active
+                {membersPage.length > 0 ? Math.round((membersPage.filter(m => m.active).length / membersPage.length) * 100) : 0}% active
               </span>
             </div>
             <div className={styles.statValue}>
-              {members.filter(m => m.active).length}
+              {membersPage.filter(m => m.active).length}
             </div>
             <div className={styles.statLabel}>Verified Community Members</div>
           </div>
@@ -584,7 +601,7 @@ export default function AdminDashboard() {
           <div className={`${styles.insightCard} ${styles.cardFull}`}>
             <h3 className={styles.insightTitle}>Community Growth</h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>M-o-M new member registrations</p>
-            <MemberGrowthChart members={members} />
+            <MemberGrowthChart members={membersPage} />
           </div>
 
           <div className={`${styles.insightCard} ${styles.cardHalf}`}>
@@ -675,8 +692,8 @@ export default function AdminDashboard() {
                 <div className={styles.tableHeaderCell}>Status</div>
                 <div className={styles.tableHeaderCell}>Actions</div>
               </div>
-            {tableMembers.length > 0 ? (
-              tableMembers.map((member, index) => (
+            {membersPage.length > 0 ? (
+              membersPage.map((member, index) => (
                 <div key={member.id} className={styles.tableRow}>
                   <div className={styles.memberCell}>
                     <div
@@ -734,7 +751,7 @@ export default function AdminDashboard() {
                     {openMenuId === member.id && (
                       <div 
                         ref={menuRef} 
-                        className={`${styles.dropdownMenu} ${index >= tableMembers.length - 2 && tableMembers.length > 2 ? styles.dropdownMenuUp : ''}`}
+                        className={`${styles.dropdownMenu} ${index >= membersPage.length - 2 && membersPage.length > 2 ? styles.dropdownMenuUp : ''}`}
                       >
                         <button
                           className={styles.dropdownItem}
@@ -790,6 +807,40 @@ export default function AdminDashboard() {
                 }
               />
             )}
+            </div>
+            <div className={styles.tableFooter}>
+              <span className={styles.showingText}>
+                Showing <span className={styles.showingBold}>{pageStart}–{pageEnd}</span> of <span className={styles.showingBold}>{memberCount}</span> members
+              </span>
+              <div className={styles.paginationControls}>
+                <select
+                  className={styles.pageSizeSelect}
+                  aria-label="Rows per page"
+                  value={memberPerPage}
+                  onChange={(e) => setMemberPerPage(Number(e.target.value))}
+                >
+                  <option value={25}>25 / page</option>
+                  <option value={50}>50 / page</option>
+                  <option value={100}>100 / page</option>
+                </select>
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  onClick={() => setMemberPage((p) => Math.max(1, p - 1))}
+                  disabled={memberPage <= 1}
+                >
+                  Previous
+                </button>
+                <span className={styles.showingText}>Page {memberPage} of {totalPages}</span>
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  onClick={() => setMemberPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={memberPage >= totalPages}
+                >
+                  Next
+                </button>
+              </div>
             </div>
           </div>
 

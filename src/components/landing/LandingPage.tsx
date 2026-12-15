@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   useGsapHeroEntrance,
   useGsapStagger,
@@ -26,9 +27,9 @@ export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const images = [
-    "/images/samaj.jpeg",
-    "/images/slideshow1.jpg",
-    "/images/slideshow2.jpg"
+    "/images/samaj.webp",
+    "/images/slideshow-2.webp",
+    "/images/slideshow-3.webp"
   ];
 
   useEffect(() => {
@@ -74,12 +75,14 @@ export function HeroSection() {
       </div>
       <div ref={heroImageRef} className={`${styles.heroImage} ${styles.parallaxImage}`}>
         {images.map((src, index) => (
-          <img 
+          <Image
             key={src}
-            src={src} 
-            alt="Heritage architecture of the KVO Nagpur community" 
-            style={{ 
-              position: 'absolute',
+            src={src}
+            alt="Heritage architecture of the KVO Nagpur community"
+            fill
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            priority={index === 0}
+            style={{
               opacity: currentSlide === index ? 1 : 0,
               transition: 'opacity 1s ease-in-out',
               zIndex: currentSlide === index ? 1 : 0
@@ -113,8 +116,7 @@ export function HistoryMissionSection() {
     <section ref={sectionRef} className={styles.historySection}>
       <div className={styles.historySectionInner} id="history">
         <div ref={imageRef} className={`${styles.historyImage} ${styles.parallaxImageContainer}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/samaj_entrance.jpeg" alt="Historical photograph of community founders" className={styles.parallaxInnerImage} />
+          <Image src="/images/samaj_entrance.webp" alt="Historical photograph of community founders" className={styles.parallaxInnerImage} fill sizes="(max-width: 1024px) 100vw, 400px" />
         </div>
         <div ref={contentRef} className={styles.historyContent}>
           <p className={`${styles.historyLabel} gsap-history-item`}>Our Roots</p>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Phone, Mail, MapPin, Code2 } from 'lucide-react';
 import styles from './Footer.module.css';
 import { useGsapStagger, useGsapReveal } from '@/hooks/useGsapAnimations';
@@ -33,11 +34,12 @@ export default function Footer() {
         {/* Brand Column */}
         <div className={`${styles.footerCol} ${styles.brandCol} gsap-footer-col`}>
           <Link href="/home" className={styles.logoLink}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/logo.png"
+            <Image
+              src="/images/logo.webp"
               alt="KVO Nagpur"
               className={styles.footerLogo}
+              width={192}
+              height={155}
             />
           </Link>
           <p className={styles.tagline}>

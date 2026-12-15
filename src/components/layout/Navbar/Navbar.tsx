@@ -5,6 +5,7 @@ import { User, ChevronDown, Menu, X, Bell } from 'lucide-react';
 import styles from './Navbar.module.css';
 import { useAuth } from '@/lib/auth-context';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import MandatoryEmailPrompt from '@/components/auth/MandatoryEmailPrompt';
 import { useGsapNavbar } from '@/hooks/useGsapAnimations';
@@ -104,8 +105,7 @@ export default function Navbar({
   return (
     <nav ref={navRef} className={styles.navbar} role="navigation" aria-label="Main navigation">
       <Link href="/home" className={styles.logo}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo.png" alt="KVO Nagpur" className={styles.logoImage} />
+        <Image src="/images/logo.webp" alt="KVO Nagpur" className={styles.logoImage} width={192} height={155} priority />
       </Link>
 
       {/* Desktop Navigation */}
